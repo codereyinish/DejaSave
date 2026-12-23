@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "The Worker that connects Claude to a user's saves.",
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

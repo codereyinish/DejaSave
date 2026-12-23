@@ -312,3 +312,32 @@ one is marked only if it beats its whole piece and has at least 6 words.
 Otherwise a topic search marks a short line full of the query's words
 ("Save this for your AI engineering journey").
 
+## How does Claude know whose extension to ask?
+
+```
+├── Telling apart who is asking
+│   ├── ❌ IP address — Claude's requests come from Anthropic's servers, not
+│   │      the user's computer; a user's IP changes between networks, and
+│   │      many people share one
+│   ├── ❌ take the email Claude or the extension sends — anyone could claim
+│   │      to be someone else and read their searches or send fake results
+│   └── ✅ Google sign-in on both sides — Google confirms the email, and
+│          neither Claude nor the server ever sees the password
+├── Claude's side
+│   ├── ✅ sign in once when adding the connector — Claude opens a Google
+│   │      window, the server learns the email from Google
+│   └── ✅ then a token on every request — the server writes token → email,
+│          Claude carries the token; it expires and dies when the connector
+│          is removed, so a leaked one does little harm
+├── Extension's side
+│   └── ✅ sign in once in the extension — the server puts the extension in
+│          a room named after that email while it stays connected
+├── Matching the two
+│   ├── ✅ same Google account on both sides — the account picked in each
+│   │      sign-in is all that is compared; the Claude login and the Chrome
+│   │      profile play no part
+│   └── ✅ different accounts → Claude is told no extension is signed in as
+│          that account
+└── ❌ our own user database with passwords — nothing to store about users;
+       Google proves identity and saves stay in the extension
+```
