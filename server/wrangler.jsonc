@@ -2,6 +2,12 @@
   "name": "saveandread-connector",
   "main": "src/index.js",
   "compatibility_date": "2026-12-22",
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "be366abe21e347a499ec78aa7277a510"
+    }
+  ],
   "vars": {
     "GOOGLE_CLIENT_ID": "669872995697-p0vnre1ldf4sau8fapjjr3eukbe8paf7.apps.googleusercontent.com"
   }
