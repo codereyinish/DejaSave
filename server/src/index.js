@@ -1,6 +1,7 @@
 import { OAuthProvider, AuthorizationError } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler } from "agents/mcp/server";
 import { McpServer } from "@modelcontextprotocol/server";
+import { consentPage } from "./consent-page.js";
 
 const ORIGIN = "https://saveandread-connector.saveandread.workers.dev";
 
@@ -134,51 +135,6 @@ async function s256(text) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return btoa(String.fromCharCode(...new Uint8Array(digest)))
     .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-const escape = (value) => String(value).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
-
-// The "Allow Claude?" page, in the extension's own look: system font, the
-// popup's blue for the main action, its grey borders for the rest.
-function consentPage(details, handle) {
-  const name = escape(details.clientName);
-  const origin = details.clientDomain
-    ? `Published by <strong>${escape(details.clientDomain)}</strong>.`
-    : "This app registered itself; its name is not verified.";
-  const loopback = details.redirectIsLoopback
-    ? "<p><strong>This sends access to an app on your computer.</strong> Continue only if you just started connecting from it.</p>"
-    : "";
-  return `<!doctype html>
-<html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connect ${name} to SaveAndRead</title>
-<style>
-  :root { --accent: #2E5AAC; }
-  body { margin: 0; padding: 48px 16px; font: 14px system-ui, sans-serif; color: #1a1a1a; }
-  main { max-width: 360px; margin: 0 auto; }
-  h1 { font-size: 15px; margin: 0 0 12px; }
-  p { color: #444; line-height: 1.5; }
-  .row { display: flex; gap: 8px; margin-top: 16px; }
-  button { flex: 1; padding: 8px; font: inherit; cursor: pointer; border: 1px solid #d4d4d8; border-radius: 6px; background: #fff; color: #1a1a1a; }
-  button:hover { background: #f4f4f5; }
-  .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .primary:hover { background: #244A8F; }
-</style>
-<main>
-  <h1>Allow ${name} to search your SaveAndRead saves?</h1>
-  <p>${origin} Access will be sent to <strong>${escape(details.redirectHost)}</strong>.</p>
-  ${loopback}
-  <p>Next you'll sign in with Google. Use the same Google account as in the SaveAndRead extension.</p>
-  <form method="post">
-    <input type="hidden" name="handle" value="${escape(handle)}">
-    <div class="row">
-      <button name="decision" value="deny">Deny</button>
-      <button name="decision" value="allow" class="primary">Allow</button>
-    </div>
-  </form>
-</main>
-</html>`;
 }
 
 export default new OAuthProvider({
