@@ -2,26 +2,72 @@ import { OAuthProvider, AuthorizationError } from "@cloudflare/workers-oauth-pro
 import { createMcpHandler } from "agents/mcp/server";
 import { McpServer } from "@modelcontextprotocol/server";
 import { consentPage } from "./consent-page.js";
+import { z } from "zod";
 
 const ORIGIN = "https://saveandread-connector.saveandread.workers.dev";
 
 // /mcp: the door Claude knocks on with its key card. The library has already
 // checked the card; ctx.props is what /callback stored for this person.
 const mcpHandler = {
-  fetch(request, env, ctx) {
-    const { email } = ctx.props;
-    return createMcpHandler(() => {
-      const server = new McpServer({ name: "SaveAndRead", version: "0.1.0" });
-      // Temporary: proves sign-in works end to end. Replaced by search_saves.
-      server.registerTool(
-        "whoami",
-        { description: "Says which Google account this connector is signed in with." },
-        () => ({ content: [{ type: "text", text: `You're signed in as ${email}.` }] }),
+  fetch(request, env, ctx){
+    const {email} = ctx.props //get email from previosuly signed in from KV notebook
+    return createMcpHandler( ()=> {
+      const server = new McpServer(
+        {
+          name: "SaveAndRead", version: "0.1.0"
+        },
+        {
+          instructions:
+           "SaveAndRead holds the videos and posts this user chose to save, so it is often a " +
+            "better source than the open web for what they personally found useful. When the " +
+            "user wants videos, posts or links on a topic, or isn't happy with the ones found, " +
+            "offer to check their saves. Once they've used it, keep using it for related " +
+            "questions unless they say otherwise.",
+        },
       );
+
+      server.registerTool(
+        // 1st .name
+        "search_saves",
+        {
+          //2nd. details(an object)
+          description:
+           "Search the user's saved YouTube videos and LinkedIn posts by meaning. " +
+            "Use it when the user asks about something they saved, watched or bookmarked, or one " +
+            "of their playlists, even if they don't say \"saved\". " +
+            "Returns up to 20 YouTube and 10 LinkedIn matches, best first, each with its title, " +
+            "link and a short excerpt; the best match may not be first, so read them all. " +
+            "An empty list means nothing matched.",
+
+        //the form claude fills in
+        inputSchema: z.object({
+          query: z.string().describe("The topic to search for, in a few words, not the user's whole sentence."),
+        })
+        },
+
+        //3rd. the function that runs when Claude calls the tool
+        (input) => {
+          const saves = [
+            {
+              title: "FAKE TEST SAVE: RAG explained",
+              link: "https://www.youtube.com/watch?v=test",
+              excerpt: "How retrieval finds the right text before the model answers.",
+            },
+          ];
+          return {
+            content: [
+              { type: "text", text: JSON.stringify(saves) },
+            ]
+          };
+        },
+      );
+
+      //3. Hand the server back, then answer the request
       return server;
-    })(request, env, ctx);
-  },
-};
+    })(request, env,ctx); //we passed the request, env, ctx that we got from "fetch request" inside the  new server instance
+
+  }
+}
 
 // Everything that isn't /mcp: the "Allow Claude?" page and Google's return.
 const pagesHandler = {
