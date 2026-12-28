@@ -3,7 +3,7 @@
 // invisible page that embeds new saves right after an import.
 // The model runs on your machine. Its weights (~118 MB) download from
 // Hugging Face the first time and the browser caches them.
-import { pipeline, env } from "./lib/transformers.min.js";
+import { pipeline, env, AutoTokenizer, AutoModelForSequenceClassification } from "./lib/transformers.min.js";
 
 const MODEL = "Xenova/multilingual-e5-small";
 
@@ -21,12 +21,39 @@ env.backends.onnx.wasm.wasmPaths = {
   mjs: new URL("lib/ort-wasm-simd-threaded.mjs", import.meta.url).href,
   wasm: new URL("lib/ort-wasm-simd-threaded.wasm", import.meta.url).href,
 };
-// Several threads need a cross-origin-isolated page, which an extension page isn't.
-env.backends.onnx.wasm.numThreads = 1;
+// Up to half of the computer's cores, 4 at most: 8 were slower than 4. Several
+// need a cross-origin-isolated page, which manifest.json turns on.
+env.backends.onnx.wasm.numThreads = globalThis.crossOriginIsolated
+  ? Math.max(1, Math.min(4, Math.floor(navigator.hardwareConcurrency / 2)))
+  : 1;
 
 // "q8" = the 8-bit version of the weights: 118 MB instead of 470 MB, nearly the same quality.
 export function loadModel(progress_callback) {
   return pipeline("feature-extraction", MODEL, { dtype: "q8", device: "wasm", progress_callback });
+}
+
+// The reranker reads the search and one save together and says how well the
+// save answers it: one number per save, above zero for yes, below for no.
+// e5 is fast because it never reads the two side by side; this is slower,
+// so it only checks e5's top results. English only, 23 MB in 8 bits.
+const RERANKER = "Xenova/ms-marco-MiniLM-L-6-v2";
+
+export async function loadReranker(progress_callback) {
+  const options = { dtype: "q8", device: "wasm", progress_callback };
+  const [tokenizer, model] = await Promise.all([
+    AutoTokenizer.from_pretrained(RERANKER, { progress_callback }),
+    AutoModelForSequenceClassification.from_pretrained(RERANKER, options),
+  ]);
+  return async (query, texts) => {
+    // One at a time: in a batch, every text is padded to the longest one's
+    // length, which made 50 LinkedIn posts take over twice as long.
+    const scores = [];
+    for (const text of texts) {
+      const { logits } = await model(tokenizer([query], { text_pair: [text], truncation: true }));
+      scores.push(logits.data[0]);
+    }
+    return scores;
+  };
 }
 
 // Each save gets its 384 numbers, kept in IndexedDB by the save's

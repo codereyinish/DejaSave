@@ -1,6 +1,9 @@
 // The extension's own script. It never sees page content directly;
 // it receives messages from the popup and from youtube.js or linkedin.js running in a tab.
 
+importScripts("connect.js"); // signIn, signOut, getCard
+importScripts("live.js"); // joinRoom, leaveRoom
+
 const PLAYLISTS_URL = "https://www.youtube.com/feed/playlists";
 
 // How long the "done" strip stays visible before the tab closes or moves on.
@@ -30,6 +33,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         setImport({ tabId: tab.id, refresh: true, returnTo: current?.id });
       });
     });
+  }
+
+  // The AI apps switch in the popup. Done here because the popup closes
+  // when the sign-in window opens; the outcome is kept for the popup to show.
+  if (message.type === "connect") {
+    signIn()
+      .then(() => chrome.storage.local.set({ connectError: "" }))
+      .then(joinRoom)
+      .catch((error) => chrome.storage.local.set({ connectError: error.message }));
+  }
+  if (message.type === "disconnect") {
+    leaveRoom();
+    signOut();
   }
 
   // Then import the ones you ticked, one by one, in a single tab.
@@ -87,7 +103,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     markEmbedded(message.keys).then(() => sendResponse());
     return true;
   }
-  if (message.type === "embed-done") chrome.offscreen.closeDocument().catch(() => {});
+  // A question that came in meanwhile keeps it open; it asks again afterwards.
+  if (message.type === "embed-done" && !answering) chrome.offscreen.closeDocument().catch(() => {});
 
   if (message.type === "store-saves") {
     storeSaves(message.items).then((total) => {
@@ -244,13 +261,72 @@ async function runEnrich() {
 // After an import, and enrichment if there is a key, embed new saves in an invisible page:
 // the model can't run here, since Chrome stops this script after ~30
 // seconds without events, and embedding many saves takes minutes.
-// Only one such page can be open; if it already is, it carries on.
+// Only one such page can be open; if it already is, it is told to look again.
 async function embedNew() {
   const { saves = {} } = await chrome.storage.local.get("saves");
   if (!Object.values(saves).some((s) => !s.embedded)) return;
-  await chrome.offscreen
-    .createDocument({ url: "offscreen.html", reasons: ["WORKERS"], justification: "Runs the embedding model on new saves" })
-    .catch(() => {});
+  if (!(await openInvisiblePage())) askInvisiblePage({ type: "embed-new" }).catch(() => {});
+}
+
+// Returns whether it opened one; false if it was open already.
+function openInvisiblePage() {
+  return chrome.offscreen
+    .createDocument({ url: "offscreen.html", reasons: ["WORKERS"], justification: "Runs the embedding model on new saves and on searches from your AI apps" })
+    .then(() => true, () => false);
+}
+
+// The page may still be loading its scripts, so a message nobody received is
+// sent again, for up to 5 seconds.
+async function askInvisiblePage(message) {
+  for (let tries = 0; ; tries++) {
+    try {
+      return await chrome.runtime.sendMessage(message);
+    } catch (error) {
+      if (tries === 25) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
+}
+
+// The saves an AI app picked, with everything their cards show. Ones that no
+// longer exist are left out.
+async function detailsOf(ids) {
+  const { saves = {} } = await chrome.storage.local.get("saves");
+  return ids.filter((id) => Object.hasOwn(saves, id)).map((id) => {
+    const save = saves[id];
+    const shared = { id, source: save.source, type: save.type, title: save.title || save.url, link: save.url };
+    if (save.source === "youtube") return { ...shared, videoId: save.id, channel: save.channel };
+    if (save.type === "post") return { ...shared, title: `Post by ${save.author}`, author: save.author, published: save.published, text: save.text };
+    return { ...shared, site: save.site };
+  });
+}
+
+// A search from an AI app, passed on by live.js. The model runs in the
+// invisible page, which stays open a little for the next search. The order of
+// the last query is kept here, since that page closes and can't use storage:
+// page 2 and 3 are read from it, without ranking again. YouTube and LinkedIn
+// are kept side by side, so asking for one doesn't lose the other.
+let answering = 0;
+async function answerSearch(query, source, page) {
+  answering += 1;
+  try {
+    const kept = page > 1 ? await keptRanking(query) : {};
+    await openInvisiblePage();
+    const answer = await askInvisiblePage({ type: "answer-search", query, source, page, kept });
+    if (!answer?.saves) throw new Error(answer?.error || "The extension couldn't search");
+    // Read again: a search of the other source may have finished meanwhile.
+    await chrome.storage.session.set({ ranking: { ...(await keptRanking(query)), ...answer.ranked, query } });
+    return { saves: answer.saves, more: answer.more };
+  } finally {
+    answering -= 1;
+  }
+}
+
+// { query, youtube, linkedin }, with only the sources searched so far, or {}
+// if the last query was another one.
+async function keptRanking(query) {
+  const { ranking } = await chrome.storage.session.get("ranking");
+  return ranking?.query === query ? ranking : {};
 }
 
 // Re-read saves just before writing, so a playlist stored meanwhile isn't lost.

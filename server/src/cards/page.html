@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Your saves</title>
+  <style>
+    /* The chat app sends its own colours and font as --color-… and --font-…;
+       the values after the commas are used when it doesn't. */
+    :root {
+      --text: var(--color-text-primary, light-dark(#141413, #ecebe6));
+      --muted: var(--color-text-tertiary, light-dark(#73726c, #a3a29b));
+      --line: var(--color-border-tertiary, light-dark(#dddcd6, #3a3a38));
+      --link: var(--color-text-info, light-dark(#2e5aac, #8fb0ee));
+    }
+    body { margin: 0; background: transparent; color: var(--text); font: 15px/1.5 var(--font-sans, system-ui, sans-serif); }
+    h2 { font-size: 14px; font-weight: 600; margin: 0 0 10px; }
+    h2 span { color: var(--muted); font-weight: 400; }
+    section + section { margin-top: 20px; }
+    .videos, .posts { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+    .video { flex: 0 0 204px; color: inherit; text-decoration: none; }
+    .video img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--line); }
+    .video .title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font-size: 14px; font-weight: 500; line-height: 1.35; }
+    .video:hover .title { color: var(--link); text-decoration: underline; }
+    .sub { margin-top: 2px; color: var(--muted); font-size: 13px; }
+    .post { position: relative; box-sizing: border-box; flex: 0 0 min(320px, 88%); height: 400px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .saved { flex: 1; overflow-y: auto; padding: 14px 16px; }
+    /* Covers our card once the real post is there, at 90% of LinkedIn's size. */
+    .embed { position: absolute; top: 0; left: 0; width: calc(100% / 0.9); height: calc((100% - 38px) / 0.9); transform: scale(0.9); transform-origin: 0 0; border: 0; background: #fff; visibility: hidden; }
+    .embedded:not(.shows-saved) .embed { visibility: visible; }
+    .embedded:not(.shows-saved) .saved { visibility: hidden; }
+    /* Without the real post, the saved text is already what you see. */
+    .post:not(.embedded) button { display: none; }
+    .post header { display: flex; align-items: center; gap: 10px; }
+    .post .title { font-weight: 600; line-height: 1.35; }
+    .post .sub { margin-top: 0; }
+    .initials { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; font-size: 13px; font-weight: 600; }
+    /* The extension's blue, green, highlighter yellow and red, made quiet. */
+    .blue { background: light-dark(#dbe3f3, #253450); color: light-dark(#244a8f, #a9c2f0); }
+    .green { background: light-dark(#d9efe0, #1f3b2a); color: light-dark(#14652f, #93d3a9); }
+    .gold { background: light-dark(#f6ebb8, #403818); color: light-dark(#6b5300, #e6cf6b); }
+    .brick { background: light-dark(#f6dfdb, #47291f); color: light-dark(#96301f, #efb09f); }
+    .text { margin: 10px 0 0; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+    .post footer { box-sizing: border-box; height: 38px; padding: 9px 16px; border-top: 1px solid var(--line); font-size: 13px; line-height: 19px; display: flex; justify-content: flex-end; }
+    .post button { margin-right: auto; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
+    .post button:hover { text-decoration: underline; }
+    .open { color: var(--link); text-decoration: none; }
+    .open:hover { text-decoration: underline; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main id="cards"></main>
+  <script type="module">/* cards.js goes here, see build-cards.mjs */</script>
+</body>
+</html>
