@@ -1,4 +1,4 @@
-// The "Allow Claude?" page shown at /authorize, in the extension's own look:
+// The Allow page shown at /authorize, in the extension's own look:
 // system font, its blue #2E5AAC for the main action, its grey borders and
 // 6px corners for the rest, and its bookmark-with-lens icon.
 
@@ -11,7 +11,11 @@ const INFO = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10
 
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-export function consentPage(details, handle) {
+// The extension is ours, so its page only says what turning this on does.
+const FOR_EXTENSION = `<h1>Let your AI apps search your saves</h1>
+  <p class="source">They can search while Chrome is open. They can't change or delete anything.</p>`;
+
+export function consentPage(details, handle, isExtension) {
   const name = escape(details.clientName);
   const requestedBy = details.clientDomain
     ? `Requested by <strong>${escape(details.clientDomain)}</strong>`
@@ -19,6 +23,20 @@ export function consentPage(details, handle) {
   const loopback = details.redirectIsLoopback
     ? `<p class="warning"><strong>This sends access to an app on your computer.</strong> Continue only if you just started connecting from it.</p>`
     : "";
+  const forApp = `<h1>${name} wants to search your saves</h1>
+  <p class="source">${requestedBy} · Access goes to <strong>${escape(details.redirectHost)}</strong></p>
+  <h2>${name} will be able to</h2>
+  <ul class="can">
+    <li>${CHECK}Search the YouTube videos and LinkedIn posts you saved</li>
+  </ul>
+  <h2>${name} won't be able to</h2>
+  <ul class="cannot">
+    <li>${CROSS}Change or delete your saves</li>
+    <li>${CROSS}See your Google password</li>
+  </ul>`;
+  const account = isExtension
+    ? "Use the same Google account when you connect an AI app."
+    : "Use the same Google account as in the SaveAndRead extension.";
   return `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
@@ -52,19 +70,9 @@ export function consentPage(details, handle) {
 </style>
 <main>
   <div class="brand">${ICON}SaveAndRead</div>
-  <h1>${name} wants to search your saves</h1>
-  <p class="source">${requestedBy} · Access goes to <strong>${escape(details.redirectHost)}</strong></p>
-  <h2>${name} will be able to</h2>
-  <ul class="can">
-    <li>${CHECK}Search the YouTube videos and LinkedIn posts you saved</li>
-  </ul>
-  <h2>${name} won't be able to</h2>
-  <ul class="cannot">
-    <li>${CROSS}Change or delete your saves</li>
-    <li>${CROSS}See your Google password</li>
-  </ul>
+  ${isExtension ? FOR_EXTENSION : forApp}
   ${loopback}
-  <div class="note">${INFO}<span>Next you'll sign in with Google. <strong>Use the same Google account as in the SaveAndRead extension.</strong></span></div>
+  <div class="note">${INFO}<span>Next you'll sign in with Google. <strong>${account}</strong></span></div>
   <form method="post">
     <input type="hidden" name="handle" value="${escape(handle)}">
     <div class="row">

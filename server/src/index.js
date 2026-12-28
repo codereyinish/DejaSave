@@ -1,7 +1,8 @@
-import { OAuthProvider, AuthorizationError } from "@cloudflare/workers-oauth-provider";
+import { OAuthProvider, AuthorizationError, insufficientScope } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler } from "agents/mcp/server";
 import { McpServer } from "@modelcontextprotocol/server";
 import { consentPage } from "./consent-page.js";
+import { ANSWER_SCOPE, READ_SCOPE, extensionClient, extensionClientId, scopeFor } from "./extension-client.js";
 import { z } from "zod";
 
 // Cloudflare finds the room class through this file.
@@ -13,6 +14,8 @@ const ORIGIN = "https://saveandread-connector.saveandread.workers.dev";
 // checked the card; ctx.props is what /callback stored for this person.
 const mcpHandler = {
   fetch(request, env, ctx){
+    // The extension's card can't be used to search, only to answer.
+    if (!ctx.auth.scope.includes(READ_SCOPE)) return insufficientScope(ctx.auth, [READ_SCOPE]);
     const {email} = ctx.props //get email from previosuly signed in from KV notebook
     return createMcpHandler( ()=> {
       const server = new McpServer(
@@ -72,19 +75,22 @@ const mcpHandler = {
   }
 }
 
-// Everything that isn't /mcp: the "Allow Claude?" page and Google's return.
+// Everything that isn't /mcp: the Allow page and Google's return.
 const pagesHandler = {
   async fetch(request, env) {
     const oauth = env.OAUTH_PROVIDER;
     const url = new URL(request.url);
     try {
-      // 1. Claude's popup arrives: ask "Allow Claude to search your saves?"
+      if (url.pathname === "/extension.json") return Response.json(extensionClient(ORIGIN));
+
+      // 1. An AI app's or the extension's window arrives: ask "Allow?"
       if (url.pathname === "/authorize" && request.method === "GET") {
         const authRequest = await oauth.parseAuthRequest(request);
+        authRequest.scope = scopeFor(authRequest.clientId, ORIGIN);
         const details = await oauth.describeConsent(authRequest);
         const consent = await oauth.beginConsent(authRequest);
         consent.headers.set("Content-Type", "text/html; charset=utf-8");
-        return new Response(consentPage(details, consent.handle), { headers: consent.headers });
+        return new Response(consentPage(details, consent.handle, authRequest.clientId === extensionClientId(ORIGIN)), { headers: consent.headers });
       }
 
       // 2. Allow or Deny was clicked. On Allow, send the person to Google.
@@ -116,7 +122,7 @@ const pagesHandler = {
         return new Response(null, { status: 302, headers });
       }
 
-      // 3. Google sends the person back: learn their email, then return to Claude.
+      // 3. Google sends the person back: learn their email, then return to the app.
       if (url.pathname === "/callback") {
         const { request: original, data, headers } = await oauth.finishUpstream(request);
         if (url.searchParams.get("error")) {
@@ -192,13 +198,13 @@ export default new OAuthProvider({
   defaultHandler: pagesHandler,
   authorizeEndpoint: "/authorize",
   tokenEndpoint: "/oauth/token",
-  scopesSupported: ["saves:read"],
-  requiredScopes: ["saves:read"],
+  scopesSupported: [READ_SCOPE, ANSWER_SCOPE],
+  requiredScopes: [READ_SCOPE],
   resourceMetadata: {
     resource: `${ORIGIN}/mcp`,
     authorization_servers: [ORIGIN],
   },
   clientIdMetadataDocumentEnabled: true,
-  // 30 days that restart each time Claude renews its card.
+  // 30 days that restart each time the app renews its card.
   refreshTokenIdleTTL: 30 * 24 * 60 * 60,
 });

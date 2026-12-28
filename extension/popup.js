@@ -173,3 +173,23 @@ async function showDetails() {
 }
 chrome.storage.onChanged.addListener(showDetails);
 showDetails();
+
+// The AI apps switch. On signs in, so the AI apps you connect can search your
+// saves; off forgets the sign-in, so turning it on again lets you choose
+// another account. background.js does the work; the switch moves once it's done.
+const connect = document.getElementById("connect");
+connect.addEventListener("change", () => {
+  chrome.runtime.sendMessage({ type: connect.checked ? "connect" : "disconnect" });
+  connect.checked = !connect.checked;
+});
+
+async function showConnection() {
+  const { card, connectError } = await chrome.storage.local.get(["card", "connectError"]);
+  const state = document.getElementById("connect-state");
+  connect.checked = Boolean(card);
+  state.textContent = card ? "Connected to AI apps" : "Not connected to AI apps";
+  state.className = card ? "ok" : "";
+  document.getElementById("connect-error").textContent = !card && connectError ? `Couldn't connect: ${connectError}` : "";
+}
+chrome.storage.onChanged.addListener(showConnection);
+showConnection();

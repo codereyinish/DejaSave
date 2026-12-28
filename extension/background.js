@@ -1,6 +1,8 @@
 // The extension's own script. It never sees page content directly;
 // it receives messages from the popup and from youtube.js or linkedin.js running in a tab.
 
+importScripts("connect.js"); // signIn, signOut, getCard
+
 const PLAYLISTS_URL = "https://www.youtube.com/feed/playlists";
 
 // How long the "done" strip stays visible before the tab closes or moves on.
@@ -31,6 +33,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       });
     });
   }
+
+  // The AI apps switch in the popup. Done here because the popup closes
+  // when the sign-in window opens; the outcome is kept for the popup to show.
+  if (message.type === "connect") {
+    signIn()
+      .then(() => chrome.storage.local.set({ connectError: "" }))
+      .catch((error) => chrome.storage.local.set({ connectError: error.message }));
+  }
+  if (message.type === "disconnect") signOut();
 
   // Then import the ones you ticked, one by one, in a single tab.
   if (message.type === "import-selected") importPlaylists(message.ids, true);
