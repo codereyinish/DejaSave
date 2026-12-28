@@ -417,6 +417,16 @@ extension, which searches → back the same way.
 │   │   ├── ❌ search again for each part — 2.5 seconds to get the same order
 │   │   └── ✅ a page number from the AI app, read from the last ranking, kept
 │   │          in the browser
+│   ├── Keeping token use down — one search of both is about 5,000 tokens, by
+│   │   │      estimate from real saves, and stays in the chat
+│   │   ├── ⏸ excerpts of 300 characters instead of 500 — about 25% less, but
+│   │   │      the AI app picks from them, so it could pick worse
+│   │   ├── ❌ one search per question — for a question about landing an AI job,
+│   │   │      one combined search found 9 of the 25 posts that three found
+│   │   └── ✅ one search per topic, and another page only when the user wants
+│   │          more — a hint in the tool's description, not a limit
+│   ├── ✅ the AI app writes the search as a short topic with the user's
+│   │      details — see "How the AI app words a search" below
 │   └── How long the model stays in memory after a search
 │       ├── ❌ closed at once — an AI app often searches several times in a row
 │       ├── ❌ minutes or an hour — holds about 900 MB to save about 0.6 seconds
@@ -521,6 +531,43 @@ says how many were busy:
 For both, two other searches took 2.5 s and 2.9 s, with 3.9 cores busy. The work
 isn't smaller than on one core, where reranking alone took 9.5 s; it is shared.
 
+### How the AI app words a search
+
+e5 and the reranker get the same words, written by the AI app. The `query` field
+tells it how (`server/src/index.js`):
+
+```js
+query: z.string().describe("One topic in 3 to 6 words, keeping any detail the user gave, like \"free quantization resources\". Leave out \"how to\" and don't write a full question.")
+```
+
+Share of the good saves that are sent, from 26 YouTube and 48 LinkedIn searches,
+each written in every way:
+
+| Wording | YouTube, 20 sent | LinkedIn, 10 sent |
+|---|---|---|
+| Short topic, "back pain posture exercises" | 70.5% | 85.4% |
+| As a person typed it, short with details | 68.2% | 89.5% |
+| Like a title | 67.6% | 90.1% |
+| "how to …" | 62.9% | 87.7% |
+| Full question | 63.3% | 86.7% |
+| Short topic for e5, title for the reranker | 71.6% | 88.7% |
+| Two whole searches, short and title, joined | 74.9% | 90.9% |
+
+Longer wordings lose good videos in e5: 74 to 75% of them reach its 50, against
+86% for a short topic. On LinkedIn the wording hardly matters to e5, probably
+because 50 is a sixth of the 317 saves there. A short topic did worse where it
+dropped a detail, such as "free", so the instruction keeps details. That exact
+instruction wasn't tested; the nearest is the second row.
+
+Most gaps are small enough to be luck, and Claude wrote the wordings and judged
+the saves that had no mark yet.
+
+- ⏸ a second wording for the reranker: 1 to 3 points, no slower, but the AI app
+  has to write two
+- ⏸ two searches joined: 4 to 6 points, but the reranker's work doubles
+
+Try these if good saves are still missing in real use.
+
 ### How long it takes
 
 Time for one search of both sources on an 8-core Mac with all 2,567 saves, the
@@ -575,9 +622,79 @@ model never sees it, so the design, pictures and full posts cost no tokens.
     │      which can't be fetched from the web; the server stores no saves
     ├── ✅ design from the Worker — one page, the same for everyone, styled
     │      like the extension's search page and in the AI app's own colours
-    └── ✅ thumbnails from YouTube, by video id — the only outside address the
-           page may load from
+    └── ✅ thumbnails from YouTube, by video id, and posts from LinkedIn — the
+           only outside addresses the page may load from
 ```
+
+`show_saves` returns one answer with two readers (`server/src/index.js`). The
+model gets a short line, so it doesn't write the list again; the page gets the
+saves:
+
+```js
+content: [{ type: "text", text: `Showed ${answer.saves.length} saves as cards. Don't list them again` }],
+structuredContent: { saves: answer.saves },
+```
+
+Three things have to be there before the AI app opens the page: the tool names
+its address (`_meta.ui.resourceUri: CARDS`), `registerCards` offers the page at
+that address, and the server announces that it uses MCP Apps:
+
+```js
+capabilities: { extensions: { "io.modelcontextprotocol/ui": {} } },
+```
+
+At first the tool worked in Claude but no cards showed. They did after adding
+that announcement and reconnecting the connector. Both were done together, so it
+isn't known whether one alone would do; someone with the same problem
+[needed both](https://github.com/anthropics/claude-ai-mcp/issues/165), because
+Claude keeps the tool list from when the connector was added.
+
+### The LinkedIn cards
+
+Each card is the real post, from LinkedIn's own "Embed this post"
+(`server/src/cards/cards.js`). The ids already saved are enough, so nothing is
+imported again:
+
+```js
+save.link.replace("/feed/update/", "/embed/feed/update/")
+```
+
+```
+├── What a post looks like
+│   ├── ❌ our own card with the text — hard to read, didn't feel like LinkedIn
+│   ├── ❌ our own card made to look like LinkedIn's — its brand rules ask
+│   │      others not to imitate it
+│   ├── ❌ saving author photos — other people's pictures, and a new import
+│   └── ✅ LinkedIn's embedded post — photo, links and logo included; the logo
+│          is LinkedIn's and can't be changed
+├── Layout
+│   ├── ❌ 400 × 500 cards — one and a half posts filled the chat
+│   └── ✅ 320 × 400, with the post at 90% — two posts and the edge of a third,
+│          in one row that scrolls sideways; you scroll inside a post to read
+│          a long one
+├── When it loads
+│   ├── ❌ after a click — an extra step for what you asked to see
+│   └── ✅ as soon as its card is on screen, not all eight at once
+└── When there is no real post to show
+    ├── ✅ the AI app blocks other sites → our card with the saved text
+    └── ✅ the post was deleted or made private → LinkedIn's error page shows,
+           which can't be told apart from a post, so each card has a
+           "Show saved text" button
+```
+
+A page may only open other sites it lists (`server/src/cards/index.js`):
+
+```js
+csp: { resourceDomains: ["https://i.ytimg.com"], frameDomains: ["https://www.linkedin.com"] }
+```
+
+[#40](https://github.com/anthropics/claude-ai-mcp/issues/40) says Claude ignores
+`frameDomains`, but on 28 December 2026 a post loaded inside Claude in both
+Chrome and Safari. A tab that was open before a deploy keeps the old page until
+it is reloaded.
+
+LinkedIn can see when a post loads, as on any site that embeds one. The privacy
+page has to say so before release.
 
 **Rethink this when:**
 

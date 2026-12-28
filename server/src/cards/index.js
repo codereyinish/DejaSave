@@ -5,7 +5,7 @@ import page from "./built.html";
 export const CARDS = "ui://saveandread/cards";
 
 // Lets AI apps fetch the page. Frames may load nothing from outside unless it
-// is listed here: the video thumbnails are the only thing that is.
+// is listed here: the video thumbnails, and LinkedIn's own embedded posts.
 export function registerCards(server) {
   registerAppResource(server, "Cards", CARDS, { description: "Shows saves as cards" }, () => ({
     contents: [
@@ -13,7 +13,7 @@ export function registerCards(server) {
         uri: CARDS,
         mimeType: RESOURCE_MIME_TYPE,
         text: page,
-        _meta: { ui: { csp: { resourceDomains: ["https://i.ytimg.com"] } } },
+        _meta: { ui: { csp: { resourceDomains: ["https://i.ytimg.com"], frameDomains: ["https://www.linkedin.com"] } } },
       },
     ],
   }));

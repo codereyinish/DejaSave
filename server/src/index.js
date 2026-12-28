@@ -5,7 +5,8 @@ import { consentPage } from "./consent-page.js";
 import { ANSWER_SCOPE, READ_SCOPE, extensionClient, extensionClientId, scopeFor } from "./extension-client.js";
 import { z } from "zod";
 import { joinRoom } from "./join-room.js";
-import { registerCards } from "./cards/index.js";
+import { CARDS, registerCards } from "./cards/index.js";
+import {registerAppTool} from "@modelcontextprotocol/ext-apps/server"
 
 // Cloudflare finds the room class through this file.
 export { Room } from "./room.js";
@@ -34,6 +35,8 @@ const mcpHandler = {
             "questions unless they say otherwise. Before the first search in a chat, if the user " +
             "hasn't said where to look, ask once: YouTube, LinkedIn or both. Keep using that answer " +
             "until they ask for something else.",
+          // Tells AI apps that some tools here come with a page (MCP Apps).
+          capabilities: { extensions: { "io.modelcontextprotocol/ui": {} } },
         },
       );
 
@@ -49,11 +52,13 @@ const mcpHandler = {
             "Page 1 returns up to 20 YouTube and 10 LinkedIn matches, best first, each with its title, " +
             "link and a short excerpt; the best match may not be first, so read them all. " +
             "Later pages return fewer. `more` says whether another page is left. " +
+            "Use one search per topic: a broad question can need a few, but don't search the same " +
+            "topic again in other words. Get another page only when the user asks for more. " +
             "An empty list means nothing matched.",
 
         //the form claude fills in
         inputSchema: z.object({
-          query: z.string().describe("The topic to search for, in a few words, not the user's whole sentence."),
+          query: z.string().describe("One topic in 3 to 6 words, keeping any detail the user gave, like \"free quantization resources\". Leave out \"how to\" and don't write a full question."),
           source: z.enum(["youtube", "linkedin", "all"]).describe("Where to search: the user's choice, or all."),
           page: z.number().int().min(1).max(3).default(1).describe("Which part of the results to get. 1 is the best matches. When the user wants more, ask for the next page with the same query and source.")
         })
@@ -87,7 +92,49 @@ const mcpHandler = {
         }
       );
 
-      registerCards(server); // the page that draws saves as cards
+      registerAppTool(
+        server,
+        "show_saves",
+        {
+          description:
+          "Show saves to the user as cards , with thumbnails and full posts. " +
+          "Use it after search_saves, with the ids of the ones that best answer the user",
+          inputSchema: z.object({
+            ids: z.array(z.string()).min(1).max(8).describe("The ids from search_saves, best first. "),
+          }),
+          _meta: {ui: {resourceUri: CARDS}}
+          
+        },
+        //ask the extesnion for teh cards...
+        async(input) => {
+          const room = env.ROOM.get(env.ROOM.idFromName(sub)); //find the user's room where the extesnion is present
+          const answer = await room.show(input.ids); //ask the extension for these saves and wait for the result
+          if (answer.problem === "not_connected") {
+            return {
+              isError: true,
+              content: [
+                { type: "text", text: `Can't reach the user's saves. Ask them to check that Chrome is open and "Connect AI apps" is switched on in the SaveAndRead extension, signed in as ${email}.` },
+              ],
+            };
+          }
+          if (answer.problem) {
+            return {
+              isError: true,
+              content: [
+                { type: "text", text: `The cards couldn't be loaded: ${answer.reason ?? "the extension took too long to answer"}. Try once more.` },
+              ],
+            };
+          }
+          return{
+            content: [
+              {type: "text", text: `Showed ${answer.saves.length} saves as cards. Don't list them again`},
+            ],
+            structuredContent: {saves: answer.saves},
+          };
+        }
+      )
+      registerCards(server); // the page that draws saves as cards //show_saves brings the information from the extension ,registerCard brings the Card(the web page format)
+
 
       //3. Hand the server back, then answer the request
       return server;

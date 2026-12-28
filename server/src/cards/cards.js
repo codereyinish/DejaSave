@@ -1,9 +1,6 @@
 // Runs inside the chat, in the frame an AI app gives us. It draws the saves
-// that show_saves returned: videos in a row, LinkedIn posts below.
+// that show_saves returned: a row of videos, then a row of LinkedIn posts.
 import { App, applyDocumentTheme, applyHostFonts, applyHostStyleVariables } from "@modelcontextprotocol/ext-apps/app-with-deps";
-
-// How much of a post shows before "see more", as on the extension's search page.
-const PREVIEW = 250;
 
 const app = new App({ name: "SaveAndRead cards", version: "1.0.0" });
 
@@ -11,6 +8,23 @@ app.ontoolresult = ({ structuredContent, isError }) => {
   if (!isError) draw(structuredContent?.saves ?? []);
 };
 app.onhostcontextchanged = useAppLook;
+
+// Each post loads when its card comes on screen, not all eight at once.
+const embeds = new WeakMap();
+const nearby = new IntersectionObserver((entries) => {
+  for (const { target: card, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    nearby.unobserve(card);
+    embedPost(card, embeds.get(card));
+  }
+});
+
+let framesBlocked = false;
+document.addEventListener("securitypolicyviolation", ({ effectiveDirective }) => {
+  if (effectiveDirective !== "frame-src") return;
+  framesBlocked = true;
+  for (const card of document.querySelectorAll(".embedded")) card.classList.remove("embedded");
+});
 
 await app.connect();
 useAppLook(app.getHostContext());
@@ -31,7 +45,11 @@ function draw(saves) {
     row.append(...videos);
     sections.push(section("Videos", videos.length, row));
   }
-  if (posts.length) sections.push(section("LinkedIn", posts.length, ...posts));
+  if (posts.length) {
+    const row = element("div", "posts");
+    row.append(...posts);
+    sections.push(section("LinkedIn", posts.length, row));
+  }
   document.getElementById("cards").replaceChildren(...sections);
 }
 
@@ -52,42 +70,59 @@ function videoCard(save) {
   return card;
 }
 
-// A post opens and closes in place; a saved link has no text to open.
+// A post is LinkedIn's own embedded post. Our card, with the text we saved, is
+// there until it has loaded, and stays if the AI app blocks other sites. A
+// saved link has no post to embed.
 function postCard(save) {
   const card = element("article", "post");
   const isPost = save.type === "post";
-  card.append(
+  const names = element("div");
+  names.append(
     element("div", "title", isPost ? save.author : save.title),
-    element("div", "sub", isPost ? `LinkedIn post · ${dayOf(save.published)}` : `LinkedIn link · ${save.site}`),
+    element("div", "sub", isPost ? dayOf(save.published) : save.site),
   );
-  const open = link("open", save.link, isPost ? "Open on LinkedIn ↗" : "Open ↗");
-  if (!isPost) {
-    card.append(open);
-    return card;
+  const head = element("header");
+  if (isPost) head.append(element("span", `initials ${colourOf(save.author)}`, initialsOf(save.author)));
+  head.append(names);
+  const saved = element("div", "saved");
+  saved.append(head);
+  const foot = element("footer");
+  foot.append(link("open", save.link, isPost ? "Open on LinkedIn ↗" : "Open ↗"));
+  card.append(saved, foot);
+  if (isPost) {
+    saved.append(element("p", "text", save.text));
+    // For a post that is gone from LinkedIn: its error page looks like any
+    // other page from here, so you choose.
+    const toggle = element("button", "", "Show saved text");
+    toggle.addEventListener("click", () => {
+      const showsSaved = card.classList.toggle("shows-saved");
+      toggle.textContent = showsSaved ? "Show LinkedIn post" : "Show saved text";
+    });
+    foot.prepend(toggle);
+    nearby.observe(card);
+    embeds.set(card, save.link.replace("/feed/update/", "/embed/feed/update/"));
   }
-
-  const text = element("p", "text");
-  const cut = save.text.length > PREVIEW;
-  // Cut at the last space before PREVIEW, so no word is split.
-  const end = save.text.lastIndexOf(" ", PREVIEW);
-  const opening = save.text.slice(0, end > 0 ? end : PREVIEW).trimEnd();
-  const toggle = element("button");
-  let isOpen = !cut;
-  const show = () => {
-    text.replaceChildren(isOpen ? save.text : `${opening}… `);
-    toggle.textContent = isOpen ? "see less" : "see more";
-    toggle.setAttribute("aria-expanded", isOpen);
-    if (cut) isOpen ? text.after(toggle) : text.append(toggle);
-    open.hidden = !isOpen;
-  };
-  toggle.addEventListener("click", () => {
-    isOpen = !isOpen;
-    show();
-    toggle.focus();
-  });
-  card.append(text, open);
-  show();
   return card;
+}
+
+function embedPost(card, url) {
+  const frame = element("iframe", "embed");
+  frame.title = "LinkedIn post";
+  frame.src = url;
+  frame.addEventListener("load", () => !framesBlocked && card.classList.add("embedded"));
+  card.prepend(frame);
+}
+
+// The same author always gets the same colour. The four are in page.html.
+function colourOf(name) {
+  const sum = [...name].reduce((total, letter) => total + letter.codePointAt(0), 0);
+  return ["blue", "green", "gold", "brick"][sum % 4];
+}
+
+// "Armand Ruiz" as "AR". We don't save the author's photo.
+function initialsOf(name) {
+  const words = name.match(/\p{L}+/gu) ?? [];
+  return [words[0], words.length > 1 && words.at(-1)].filter(Boolean).map((word) => [...word][0].toUpperCase()).join("");
 }
 
 // The frame can't open pages itself; the AI app does it, after asking.
