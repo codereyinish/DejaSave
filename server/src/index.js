@@ -4,6 +4,9 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { consentPage } from "./consent-page.js";
 import { z } from "zod";
 
+// Cloudflare finds the room class through this file.
+export { Room } from "./room.js";
+
 const ORIGIN = "https://saveandread-connector.saveandread.workers.dev";
 
 // /mcp: the door Claude knocks on with its key card. The library has already

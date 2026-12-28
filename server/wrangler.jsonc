@@ -9,6 +9,12 @@
       "id": "be366abe21e347a499ec78aa7277a510"
     }
   ],
+  "durable_objects": {
+    "bindings": [{ "name": "ROOM", "class_name": "Room" }]
+  },
+  "exports": {
+    "Room": { "type": "durable-object", "storage": "sqlite" }
+  },
   "vars": {
     "GOOGLE_CLIENT_ID": "669872995697-p0vnre1ldf4sau8fapjjr3eukbe8paf7.apps.googleusercontent.com"
   }
