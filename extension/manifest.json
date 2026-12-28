@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SaveAndRead",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "minimum_chrome_version": "116",
   "cross_origin_embedder_policy": { "value": "require-corp" },
   "cross_origin_opener_policy": { "value": "same-origin" },

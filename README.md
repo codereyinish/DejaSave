@@ -69,7 +69,8 @@ unpacked** and choose the `extension` folder.
 
 ## 🛠️ Under the hood
 
-A Manifest V3 extension with no server. Everything below runs in the browser.
+A Manifest V3 extension. Everything below runs in the browser; only the
+optional AI apps switch uses a small server ([server/](server)).
 
 **Import.** Content scripts read your own YouTube playlist pages
 (`youtube.js`) and LinkedIn Saved posts page (`linkedin.js`), only on an
@@ -114,7 +115,11 @@ Every decision, with the alternatives turned down, is in
 
 ## 🔒 Privacy
 
-Your saves and searches never leave your browser. The only outside
-connections are the one-time model download from Hugging Face, YouTube
+Searching in the extension never sends your saves or searches anywhere. The
+only outside connections are the model downloads from Hugging Face, YouTube
 thumbnails, and the YouTube Data API for video details.
+
+If you switch on **AI apps** (off by default), you sign in with Google, and
+the saves that match an AI app's search pass through SaveAndRead's server to
+that app. The server doesn't store them.
 The full [privacy policy](docs/privacy.md) lists each one.
