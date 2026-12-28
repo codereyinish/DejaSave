@@ -10,7 +10,11 @@ const base64url = (bytes) =>
   btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const randomText = () => base64url(crypto.getRandomValues(new Uint8Array(32)));
 
-// Opens the sign-in window, and stores the card that comes back.
+// What Chrome says when you close the sign-in window.
+const WINDOW_CLOSED = "The user did not approve access.";
+
+// Opens the sign-in window, and stores the card that comes back. Pressing
+// Deny or closing the window is your choice, not an error: nothing changes.
 async function signIn() {
   const redirectUri = chrome.identity.getRedirectURL();
   const state = randomText();
@@ -28,9 +32,15 @@ async function signIn() {
     code_challenge: base64url(new Uint8Array(fingerprint)),
     code_challenge_method: "S256",
   });
-  const reply = new URL(await chrome.identity.launchWebAuthFlow({ url: url.href, interactive: true })).searchParams;
+  const replyUrl = await chrome.identity.launchWebAuthFlow({ url: url.href, interactive: true })
+    .catch((error) => {
+      if (error.message !== WINDOW_CLOSED) throw error;
+    });
+  if (!replyUrl) return;
+  const reply = new URL(replyUrl).searchParams;
   if (reply.get("state") !== state) throw new Error("The sign-in reply didn't match. Please try again.");
-  if (reply.get("error")) throw new Error(reply.get("error") === "access_denied" ? "You didn't allow it." : reply.get("error"));
+  if (reply.get("error") === "access_denied") return;
+  if (reply.get("error")) throw new Error(reply.get("error"));
 
   await requestCard({
     grant_type: "authorization_code",

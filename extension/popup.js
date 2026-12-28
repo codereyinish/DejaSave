@@ -187,8 +187,7 @@ async function showConnection() {
   const { card, connectError } = await chrome.storage.local.get(["card", "connectError"]);
   const state = document.getElementById("connect-state");
   connect.checked = Boolean(card);
-  state.textContent = card ? "Connected to AI apps" : "Not connected to AI apps";
-  state.className = card ? "ok" : "";
+  state.textContent = card ? "Disconnect AI apps" : "Connect AI apps";
   document.getElementById("connect-error").textContent = !card && connectError ? `Couldn't connect: ${connectError}` : "";
 }
 chrome.storage.onChanged.addListener(showConnection);
