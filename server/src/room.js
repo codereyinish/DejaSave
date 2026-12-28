@@ -27,8 +27,19 @@ export class Room extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  // search_saves asks a question. Returns { saves } or { problem }.
-  async search(query) {
+  // search_saves asks for the saves closest to a query. `source` is "youtube",
+  // "linkedin" or "all".
+  search(query, source) {
+    return this.ask({ query, source });
+  }
+
+  // show_saves asks for the full details of the saves an AI app picked.
+  show(ids) {
+    return this.ask({ show: ids });
+  }
+
+  // Sends the extension a question. Returns { saves } or { problem }.
+  async ask(question) {
     const extension = this.newestConnection();
     if (!extension) return { problem: "not_connected" };
 
@@ -36,7 +47,7 @@ export class Room extends DurableObject {
     return new Promise((resolve) => {
       const timer = setTimeout(() => this.finish(id, { problem: "no_answer" }), ANSWER_TIMEOUT_MS);
       this.waiting.set(id, { resolve, timer, extension });
-      extension.send(JSON.stringify({ id, query }));
+      extension.send(JSON.stringify({ id, ...question }));
     });
   }
 

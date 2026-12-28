@@ -89,3 +89,15 @@ it("answers ping with pong", async () => {
   socket.send("ping");
   expect(await pong).toBe("pong");
 });
+
+it("asks for the details of picked saves", async () => {
+  const room = roomOf("shows");
+  await joinAsExtension(room, ({ id, show }, socket) => socket.send(JSON.stringify({ id, saves: show.map((key) => ({ id: key })) })));
+  expect(await room.show(["youtube:a", "linkedin:b"])).toEqual({ saves: [{ id: "youtube:a" }, { id: "linkedin:b" }] });
+});
+
+it("passes on where to search", async () => {
+  const room = roomOf("source");
+  await joinAsExtension(room, ({ id, source }, socket) => socket.send(JSON.stringify({ id, saves: [{ source }] })));
+  expect(await room.search("RAG", "linkedin")).toEqual({ saves: [{ source: "linkedin" }] });
+});

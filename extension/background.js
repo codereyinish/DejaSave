@@ -288,14 +288,27 @@ async function askInvisiblePage(message) {
   }
 }
 
+// The saves an AI app picked, with everything their cards show. Ones that no
+// longer exist are left out.
+async function detailsOf(ids) {
+  const { saves = {} } = await chrome.storage.local.get("saves");
+  return ids.filter((id) => Object.hasOwn(saves, id)).map((id) => {
+    const save = saves[id];
+    const shared = { id, source: save.source, type: save.type, title: save.title || save.url, link: save.url };
+    if (save.source === "youtube") return { ...shared, videoId: save.id, channel: save.channel };
+    if (save.type === "post") return { ...shared, title: `Post by ${save.author}`, author: save.author, published: save.published, text: save.text };
+    return { ...shared, site: save.site };
+  });
+}
+
 // A search from an AI app, passed on by live.js. The model runs in the
 // invisible page, which stays open a little for the next search.
 let answering = 0;
-async function answerSearch(query) {
+async function answerSearch(query, source) {
   answering += 1;
   try {
     await openInvisiblePage();
-    const answer = await askInvisiblePage({ type: "answer-search", query });
+    const answer = await askInvisiblePage({ type: "answer-search", query, source });
     if (answer?.saves) return answer.saves;
     throw new Error(answer?.error || "The extension couldn't search");
   } finally {

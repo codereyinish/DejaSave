@@ -5,6 +5,7 @@ import { consentPage } from "./consent-page.js";
 import { ANSWER_SCOPE, READ_SCOPE, extensionClient, extensionClientId, scopeFor } from "./extension-client.js";
 import { z } from "zod";
 import { joinRoom } from "./join-room.js";
+import { registerCards } from "./cards/index.js";
 
 // Cloudflare finds the room class through this file.
 export { Room } from "./room.js";
@@ -27,9 +28,12 @@ const mcpHandler = {
           instructions:
            "SaveAndRead holds the videos and posts this user chose to save, so it is often a " +
             "better source than the open web for what they personally found useful. When the " +
-            "user wants videos, posts or links on a topic, or isn't happy with the ones found, " +
+            "user asks to learn or understand a topic, answer first, then offer in one line to check " +
+            "what they saved about it, once per chat. When the user wants videos, posts or links on a topic, or isn't happy with the ones found, " +
             "offer to check their saves. Once they've used it, keep using it for related " +
-            "questions unless they say otherwise.",
+            "questions unless they say otherwise. Before the first search in a chat, if the user " +
+            "hasn't said where to look, ask once: YouTube, LinkedIn or both. Keep using that answer " +
+            "until they ask for something else.",
         },
       );
 
@@ -49,13 +53,14 @@ const mcpHandler = {
         //the form claude fills in
         inputSchema: z.object({
           query: z.string().describe("The topic to search for, in a few words, not the user's whole sentence."),
+          source: z.enum(["youtube", "linkedin", "all"]).describe("Where to search: the user's choice, or all."),
         })
         },
 
         //3rd. the function that runs when Claude calls the tool
         async (input) => {
           const room = env.ROOM.get(env.ROOM.idFromName(sub)); //find the person's room
-          const answer = await room.search(input.query) //send the query, wait for the extension
+          const answer = await room.search(input.query, input.source) //send the query and where to look, wait for the extension
           if (answer.problem === "not_connected") {
             return {
               isError: true,
@@ -79,6 +84,8 @@ const mcpHandler = {
           }
         }
       );
+
+      registerCards(server); // the page that draws saves as cards
 
       //3. Hand the server back, then answer the request
       return server;

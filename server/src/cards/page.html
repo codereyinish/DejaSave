@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Your saves</title>
+  <style>
+    /* The chat app sends its own colours and font as --color-… and --font-…;
+       the values after the commas are used when it doesn't. */
+    :root {
+      --text: var(--color-text-primary, light-dark(#141413, #ecebe6));
+      --muted: var(--color-text-tertiary, light-dark(#73726c, #a3a29b));
+      --line: var(--color-border-tertiary, light-dark(#dddcd6, #3a3a38));
+      --link: var(--color-text-info, light-dark(#2e5aac, #8fb0ee));
+    }
+    body { margin: 0; background: transparent; color: var(--text); font: 15px/1.5 var(--font-sans, system-ui, sans-serif); }
+    h2 { font-size: 14px; font-weight: 600; margin: 0 0 10px; }
+    h2 span { color: var(--muted); font-weight: 400; }
+    section + section { margin-top: 20px; }
+    .videos { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+    .video { flex: 0 0 204px; color: inherit; text-decoration: none; }
+    .video img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--line); }
+    .video .title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font-size: 14px; font-weight: 500; line-height: 1.35; }
+    .video:hover .title { color: var(--link); text-decoration: underline; }
+    .sub { margin-top: 2px; color: var(--muted); font-size: 13px; }
+    .post { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+    .post + .post { margin-top: 12px; }
+    .post .title { font-weight: 600; }
+    .text { margin: 10px 0 0; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+    button { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
+    button:hover { text-decoration: underline; }
+    [hidden] { display: none !important; }
+    .open { display: block; width: max-content; margin-top: 10px; color: var(--link); font-size: 13px; text-decoration: none; }
+    .open:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main id="cards"></main>
+  <script type="module">/* cards.js goes here, see build-cards.mjs */</script>
+</body>
+</html>

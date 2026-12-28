@@ -393,7 +393,21 @@ extension, which searches → back the same way.
 │   │      script can't run the model
 │   ├── ✅ the same ranking as the search page, from one shared file
 │   ├── ✅ the best 20 videos and 10 LinkedIn saves — the AI app reads them all
-│   │      and picks, so the extension needs no reranker
+│   │      and picks
+│   ├── ✅ a reranker (ms-marco-MiniLM, 23 MB) that sorts e5's closest 50 of
+│   │      each source first — a good save e5 put at number 34 can reach the top
+│   │   ├── LinkedIn's 50 is what the eval tested: over 75 searches its top 10
+│   │   │   held more good saves in 27, fewer in 5
+│   │   ├── YouTube's own 50 is not tested — the first eval took one 50 from all
+│   │   │   saves mixed; separate, so LinkedIn posts can't push videos out
+│   │   └── How many processor cores it uses
+│   │       ├── ❌ one — about 10 seconds a search
+│   │       ├── ❌ eight — slower than four
+│   │       └── ✅ half of the computer's cores, 4 at most — the same work split
+│   │              up and done at once, on one copy of the model in memory.
+│   │              Chrome only lets a page do this when it is kept apart from
+│   │              other sites: the two cross_origin entries in manifest.json
+│   ├── ✅ the AI app says where to look: YouTube, LinkedIn or both
 │   ├── ✅ up to 500 characters of each; for a post, the part that matched best
 │   ├── ✅ saves not prepared yet → say so; an empty list would mean "you have
 │   │      nothing saved"
@@ -406,8 +420,78 @@ extension, which searches → back the same way.
            been tried so far
 ```
 
+### The reranker, in code
+
+e5 picks the closest 50 of each source, the reranker scores each of them against
+the search, and the best 20 videos and 10 LinkedIn saves are sent
+(`extension/offscreen.js`):
+
+```js
+const TOP_YOUTUBE = 20;
+const TOP_LINKEDIN = 10;
+const RERANK = 50;
+
+const closest = ranked.filter(({ save }) => save.source === source).slice(0, RERANK);
+const scores = await rerank(query.trim(), closest.map(rerankText));
+closest.forEach((result, i) => (result.rerank = scores[i]));
+return closest.sort((a, b) => b.rerank - a.rerank).slice(0, count).map(forApp);
+```
+
+Share of the good saves that are sent (recall), from the eval:
+
+| | e5 alone | e5 + reranker |
+|---|---|---|
+| LinkedIn, 10 sent, 48 searches | 81% | 92% |
+| All saves mixed, mostly YouTube, 20 sent, 27 searches | 64% | 76% |
+
+Reading fewer than 50 loses some of that: for LinkedIn, 30 gives 86%.
+
+### The cores, in code
+
+The number is worked out on each user's own computer, and the system decides
+which cores do the work (`extension/embed.js`). ONNX Runtime Web's own default is
+nearly the same rule:
+
+```js
+env.backends.onnx.wasm.numThreads = globalThis.crossOriginIsolated
+  ? Math.max(1, Math.min(4, Math.floor(navigator.hardwareConcurrency / 2)))
+  : 1;
+```
+
+Chrome gives a page several cores only with these two entries
+(`extension/manifest.json`):
+
+```json
+"cross_origin_embedder_policy": { "value": "require-corp" },
+"cross_origin_opener_policy": { "value": "same-origin" }
+```
+
+### How long it takes
+
+Time for one search of both sources on an 8-core Mac with all 2,567 saves, the
+middle of three runs:
+
+| Step | Time |
+|---|---|
+| Load the models, only if they had closed | 0.6 s |
+| e5 turns the search into a vector | under 0.02 s |
+| Read all the saves and their vectors | 0.1 s |
+| Compare the search with every save | under 0.01 s |
+| The reranker reads 50 videos | 0.8 to 0.9 s |
+| The reranker reads 50 LinkedIn saves | 1.6 to 1.8 s |
+| **Total, models still loaded** | **2.5 s** |
+| **Total, after a break** | **3.5 s** |
+
+With the models loaded, YouTube only took 0.9 s and LinkedIn only 1.7 s. On one
+core, in a test page, the reranker alone took 9.5 s for both. The very first
+search took 9 to 11 s in a new Chrome that had to download both models. Memory
+was about 1 GB, freed 15 seconds after the last search.
+
 **Rethink this when:**
 
+- Searches are slow on an ordinary Windows laptop, which hasn't been tried. Many
+  report two cores for each real one, so "half" can be all of them. A time limit
+  that falls back to e5's order would keep the search working.
 - People want to search with Chrome closed, or from a phone while the computer
   is off. That means storing saves on a server.
 - There are more than about 20 browsers open all day. Each sends about 4,300
@@ -417,3 +501,56 @@ extension, which searches → back the same way.
 - An AI app that isn't Claude can't sign in. The server accepts apps that
   describe themselves at a URL (CIMD), and not the older way of registering
   (DCR).
+
+## How do saves show as cards inside an AI app?
+
+Search results reach an AI app as text, so there are no thumbnails and no "see
+more". MCP Apps, an official part of MCP, lets a tool name a web page that the
+AI app opens inside the chat. The page draws the cards on the user's screen; the
+model never sees it, so the design, pictures and full posts cost no tokens.
+
+```
+├── Which saves get a card
+│   ├── ❌ cards on search_saves — all 30 results would show, misses included,
+│   │      before the model has picked
+│   └── ✅ a second tool, show_saves — the model sends the ids of the ones it
+│          picked, 8 at most so the cards don't fill the chat
+└── What a card is made of, joined by the page inside the chat
+    ├── ✅ information from the extension — it has the full LinkedIn posts,
+    │      which can't be fetched from the web; the server stores no saves
+    ├── ✅ design from the Worker — one page, the same for everyone, styled
+    │      like the extension's search page and in the AI app's own colours
+    └── ✅ thumbnails from YouTube, by video id — the only outside address the
+           page may load from
+```
+
+**Rethink this when:**
+
+- People often ask for more than 8, or the model shows cards at the wrong times.
+- The connector joins Claude's directory. Links could then open without the
+  "Open external link" question.
+
+## Later: getting Claude to use the connector without being told
+
+Asked "tell me about RAG", Claude answers and doesn't mention the saves. When a
+chat starts, the Claude app shows the model only the names of the connector and
+its tools. Descriptions come once it looks a tool up, and the server's
+`instructions` never arrive
+([#1105](https://github.com/anthropics/claude-ai-mcp/issues/1105),
+[#93](https://github.com/anthropics/claude-ai-mcp/issues/93), both open in
+December 2026).
+
+```
+├── ❌ users paste a rule into their own Claude settings — nobody will
+├── ❌ the "Tools already loaded" setting — made no difference in #1105's test
+├── ⏸ a connector name that says what is inside, such as "SaveAndRead saved
+│      videos and posts" — in that test, use went from 31% to 66% of chats
+├── ⏸ a skill, whose one-line summary Claude sees from the start — with the
+│      name, 80%; needs a paid plan
+├── ⏸ the "ask once: YouTube, LinkedIn or both" rule in the `source` input's
+│      description, since `instructions` doesn't arrive
+└── ⏸ test it with three kinds of question: ones that name the saves, ones that
+       only describe the need, and ones where it should stay quiet
+```
+
+The percentages are one developer's, for a news connector over 298 chats.
