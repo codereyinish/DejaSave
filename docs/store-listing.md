@@ -21,12 +21,17 @@ How it works:
 1. Import YouTube: tick the playlists you want and click Import selected.
 2. Import LinkedIn: open your Saved posts page, click Import saved posts and scroll through your posts.
 3. Search: results come in two tabs, LinkedIn and YouTube, best match first.
-4. Optional: switch on AI apps to let an app such as Claude search your saves while Chrome is open.
+
+Use it in Claude (optional):
+1. In the SaveAndRead popup, turn on Connect AI apps and sign in with Google.
+2. In Claude's settings, open Connectors, add a custom connector and paste https://saveandread-connector.saveandread.workers.dev/mcp
+3. Sign in with the same Google account.
+4. Keep Chrome open and ask: "What did I save about system design?"
 
 Private by design:
 Search runs on your computer, with no account and no tracking. The first search downloads the search model once (about 118 MB).
 
-AI apps is off by default. If you switch it on, you sign in with Google, and the saves that match an AI app's search pass through SaveAndRead's server to that app. The server doesn't store them.
+Connect AI apps is off by default. If you turn it on, you sign in with Google, and the saves that match an AI app's search pass through SaveAndRead's server to that app. The server doesn't store them.
 
 After a YouTube import, video IDs are sent to YouTube to fetch each video's description, for better results. No key is needed.
 
