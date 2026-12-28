@@ -4,3 +4,4 @@ extension/lib/
 dist/
 .wrangler/
 server/src/cards/built.html
+eval/

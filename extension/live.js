@@ -57,12 +57,12 @@ function openSocket(token) {
       answered = true;
       return;
     }
-    // The room asks to search, { id, query, source }, or for the details of saves the
-    // AI app picked, { id, show }. The id goes back with the answer, so the
+    // The room asks to search, { id, query, source, page }, or for the details of
+    // saves the AI app picked, { id, show }. The id goes back with the answer, so the
     // room knows which question it belongs to.
-    const { id, query, source, show } = JSON.parse(data);
-    (show ? detailsOf(show) : answerSearch(query, source))
-      .then((saves) => ({ id, saves }), (error) => ({ id, error: error.message }))
+    const { id, query, source, page, show } = JSON.parse(data);
+    (show ? detailsOf(show).then((saves) => ({ saves })) : answerSearch(query, source, page))
+      .then((answer) => ({ id, ...answer }), (error) => ({ id, error: error.message }))
       .then((reply) => opened.readyState === WebSocket.OPEN && opened.send(JSON.stringify(reply)));
   };
   opened.onclose = ended;

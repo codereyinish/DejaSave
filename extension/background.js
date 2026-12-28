@@ -302,18 +302,31 @@ async function detailsOf(ids) {
 }
 
 // A search from an AI app, passed on by live.js. The model runs in the
-// invisible page, which stays open a little for the next search.
+// invisible page, which stays open a little for the next search. The order of
+// the last query is kept here, since that page closes and can't use storage:
+// page 2 and 3 are read from it, without ranking again. YouTube and LinkedIn
+// are kept side by side, so asking for one doesn't lose the other.
 let answering = 0;
-async function answerSearch(query, source) {
+async function answerSearch(query, source, page) {
   answering += 1;
   try {
+    const kept = page > 1 ? await keptRanking(query) : {};
     await openInvisiblePage();
-    const answer = await askInvisiblePage({ type: "answer-search", query, source });
-    if (answer?.saves) return answer.saves;
-    throw new Error(answer?.error || "The extension couldn't search");
+    const answer = await askInvisiblePage({ type: "answer-search", query, source, page, kept });
+    if (!answer?.saves) throw new Error(answer?.error || "The extension couldn't search");
+    // Read again: a search of the other source may have finished meanwhile.
+    await chrome.storage.session.set({ ranking: { ...(await keptRanking(query)), ...answer.ranked, query } });
+    return { saves: answer.saves, more: answer.more };
   } finally {
     answering -= 1;
   }
+}
+
+// { query, youtube, linkedin }, with only the sources searched so far, or {}
+// if the last query was another one.
+async function keptRanking(query) {
+  const { ranking } = await chrome.storage.session.get("ranking");
+  return ranking?.query === query ? ranking : {};
 }
 
 // Re-read saves just before writing, so a playlist stored meanwhile isn't lost.

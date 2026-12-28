@@ -28,9 +28,9 @@ export class Room extends DurableObject {
   }
 
   // search_saves asks for the saves closest to a query. `source` is "youtube",
-  // "linkedin" or "all".
-  search(query, source) {
-    return this.ask({ query, source });
+  // "linkedin" or "all"; `page` is which part of the results to send.
+  search(query, source, page) {
+    return this.ask({ query, source, page });
   }
 
   // show_saves asks for the full details of the saves an AI app picked.
@@ -38,7 +38,8 @@ export class Room extends DurableObject {
     return this.ask({ show: ids });
   }
 
-  // Sends the extension a question. Returns { saves } or { problem }.
+  // Sends the extension a question. Returns { saves }, with { more } for a search,
+  // or { problem }.
   async ask(question) {
     const extension = this.newestConnection();
     if (!extension) return { problem: "not_connected" };
@@ -51,10 +52,11 @@ export class Room extends DurableObject {
     });
   }
 
-  // The extension answers: { id, saves }, or { id, error } if its search failed.
+  // The extension answers: { id, saves, more }, or { id, error } if its search
+  // failed. `more` says whether another page is left.
   async webSocketMessage(extension, message) {
-    const { id, saves, error } = JSON.parse(message);
-    this.finish(id, error ? { problem: "search_failed", reason: error } : { saves });
+    const { id, saves, more, error } = JSON.parse(message);
+    this.finish(id, error ? { problem: "search_failed", reason: error } : { saves, more });
   }
 
   // The extension left: stop waiting for answers that can't come.

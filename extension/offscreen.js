@@ -10,9 +10,12 @@ import { best } from "./rank.js";
 // several times in a row; loading takes under a second, but the model holds
 // hundreds of MB, so it isn't kept for a question that may never come.
 const KEEP_MS = 15 * 1000;
-// What an AI app gets for one search: it reads them all and picks.
-const TOP_YOUTUBE = 20;
-const TOP_LINKEDIN = 10;
+// What an AI app gets for page 1, 2 and 3 of a search, as positions in the
+// ranking: it reads them all and picks.
+const PAGES = {
+  youtube: [[0, 20], [20, 30], [30, 40]],
+  linkedin: [[0, 10], [10, 20]],
+};
 const EXCERPT = 500; // characters
 // How many of each source's closest saves the reranker reorders.
 const RERANK = 50;
@@ -39,7 +42,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "answer-search") {
     work(async () => {
       try {
-        sendResponse({ saves: await search(message.query, message.source) });
+        sendResponse(await search(message));
       } catch (error) {
         sendResponse({ error: error.message });
       } finally {
@@ -66,17 +69,35 @@ async function embedNew() {
   });
 }
 
+// One page of a search, and whether another is left. `source` is "youtube",
+// "linkedin" or "all". `kept` holds the rankings background.js still has from
+// page 1; a source missing from it is ranked now, and returned in `ranked`.
+async function search({ query, source, page, kept }) {
+  const saves = await ask({ type: "embed-get-saves" });
+  const sources = source === "all" ? Object.keys(PAGES) : [source];
+  const missing = sources.filter((source) => !kept[source]);
+  const ranked = missing.length ? await rank(query, missing, saves) : {};
+  const ranking = { ...kept, ...ranked };
+  const part = (source) => ranking[source]
+    .slice(...(PAGES[source][page - 1] ?? [0, 0]))
+    .filter(([key]) => saves[key]) // removed since page 1
+    .map(([key, piece]) => forApp({ key, save: saves[key], piece }));
+  const more = sources.some((source) => ranking[source].length > PAGES[source][page]?.[0]);
+  return { saves: sources.flatMap(part), more, ranked };
+}
+
 // First the same search as the search page's: see run() in search.js. Then the
 // reranker reorders the closest RERANK of each source, so more of the good ones
-// are among the few that are sent. `source` is "youtube", "linkedin" or "all".
-async function search(query, source) {
+// are among the few that are sent. `sources` lists the ones to rank.
+// Returns each source's order as [key, piece], small enough to keep.
+async function rank(query, sources, saves) {
   const loading = (reranker ??= loadReranker());
   loading.catch(() => {}); // reported below, where it is awaited
   const embed = await model;
   const { data } = await embed(`query: ${query.trim()}`, { pooling: "mean", normalize: true });
   const store = (await vectors).transaction("vectors").objectStore("vectors");
-  const [keys, stored, saves] = await Promise.all([idb(store.getAllKeys()), idb(store.getAll()), ask({ type: "embed-get-saves" })]);
-  const wanted = (save) => source === "all" || save.source === source;
+  const [keys, stored] = await Promise.all([idb(store.getAllKeys()), idb(store.getAll())]);
+  const wanted = (save) => sources.includes(save.source);
   const ranked = keys
     .map((key, i) => ({ key, save: saves[key], vector: stored[i] }))
     .filter(({ save }) => save && wanted(save))
@@ -85,14 +106,16 @@ async function search(query, source) {
   // An empty list would tell the AI app you have nothing saved.
   if (!ranked.length && Object.values(saves).some(wanted)) throw new Error("Your saves are still being prepared for search");
   const rerank = await loading;
-  const top = async (source, count) => {
+  const order = async (source) => {
     const closest = ranked.filter(({ save }) => save.source === source).slice(0, RERANK);
     if (!closest.length) return [];
     const scores = await rerank(query.trim(), closest.map(rerankText));
     closest.forEach((result, i) => (result.rerank = scores[i]));
-    return closest.sort((a, b) => b.rerank - a.rerank).slice(0, count).map(forApp);
+    return closest.sort((a, b) => b.rerank - a.rerank).map(({ key, piece }) => [key, piece]);
   };
-  return [...(await top("youtube", TOP_YOUTUBE)), ...(await top("linkedin", TOP_LINKEDIN))];
+  const orders = {};
+  for (const source of sources) orders[source] = await order(source);
+  return orders;
 }
 
 // What the reranker reads of a save: a video's title, channel and the start

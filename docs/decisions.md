@@ -411,6 +411,12 @@ extension, which searches → back the same way.
 │   ├── ✅ up to 500 characters of each; for a post, the part that matched best
 │   ├── ✅ saves not prepared yet → say so; an empty list would mean "you have
 │   │      nothing saved"
+│   ├── ✅ "show more" — see "Show more" below
+│   │   ├── ❌ send all 100 at once — about 20,000 tokens a search instead of
+│   │   │      6,000, by estimate, when the first 30 are usually enough
+│   │   ├── ❌ search again for each part — 2.5 seconds to get the same order
+│   │   └── ✅ a page number from the AI app, read from the last ranking, kept
+│   │          in the browser
 │   └── How long the model stays in memory after a search
 │       ├── ❌ closed at once — an AI app often searches several times in a row
 │       ├── ❌ minutes or an hour — holds about 900 MB to save about 0.6 seconds
@@ -446,6 +452,42 @@ Share of the good saves that are sent (recall), from the eval:
 
 Reading fewer than 50 loses some of that: for LinkedIn, 30 gives 86%.
 
+### Show more
+
+The extension never sees the chat, so the AI app has to say which part of the
+ranking it wants, in a `page` input on `search_saves`:
+
+| Page | YouTube | LinkedIn |
+|---|---|---|
+| 1 | 1–20 | 1–10 |
+| 2 | 21–30 | 11–20 |
+| 3 | 31–40 | none |
+
+The extension also answers whether more is left (`more`). A page number rather
+than a cursor, because the saves rarely change in the middle of a chat.
+
+Page 1 runs the reranker and keeps the order; later pages read from it, so no
+model runs, and saves imported in between can't shift the pages. Only the last
+query is kept, as ids and not the saves themselves. Its YouTube and LinkedIn
+orders sit side by side: asking for videos, then posts, then more videos on the
+same query ranks each source once (`extension/background.js`):
+
+```js
+// ranking: { query, youtube: [["youtube:…", 0], …], linkedin: [["linkedin:…", 2], …] }
+// the number is the piece of the post that matched
+return ranking?.query === query ? ranking : {};
+```
+
+That is about 5 KB for 100 saves (calculated, not measured). It goes in
+`chrome.storage.session`, since the invisible page that ranks closes 15 seconds
+after a search. If the list is gone or belongs to another query, the extension
+searches again and sends the page that was asked for.
+
+Tried in the Claude app: a search for RAG came back as 20, 10 and 10 videos,
+then 10 and 10 posts. By Claude's count, 5 of the 7 posts mainly about RAG were
+on page 2. Asked "how many", Claude read pages 2 and 3 by itself, because `more` was true. With no
+pages left, "show more" made it search a related topic instead.
+
 ### The cores, in code
 
 The number is worked out on each user's own computer, and the system decides
@@ -465,6 +507,19 @@ Chrome gives a page several cores only with these two entries
 "cross_origin_embedder_policy": { "value": "require-corp" },
 "cross_origin_opener_policy": { "value": "same-origin" }
 ```
+
+Measured during searches in the extension, on a Mac that reports 8 cores, so the
+rule gives 4. Core work adds up what all the cores did; divided by the wait, it
+says how many were busy:
+
+| Search | Wait | Core work | Cores busy |
+|---|---|---|---|
+| Both | 2.4 s | 9.6 s | 4.0 |
+| YouTube only | 1.0 s | 3.8 s | 3.7 |
+| LinkedIn only | 1.8 s | 6.7 s | 3.8 |
+
+For both, two other searches took 2.5 s and 2.9 s, with 3.9 cores busy. The work
+isn't smaller than on one core, where reranking alone took 9.5 s; it is shared.
 
 ### How long it takes
 

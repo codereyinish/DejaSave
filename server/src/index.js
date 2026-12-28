@@ -46,21 +46,23 @@ const mcpHandler = {
            "Search the user's saved YouTube videos and LinkedIn posts by meaning. " +
             "Use it when the user asks about something they saved, watched or bookmarked, or one " +
             "of their playlists, even if they don't say \"saved\". " +
-            "Returns up to 20 YouTube and 10 LinkedIn matches, best first, each with its title, " +
+            "Page 1 returns up to 20 YouTube and 10 LinkedIn matches, best first, each with its title, " +
             "link and a short excerpt; the best match may not be first, so read them all. " +
+            "Later pages return fewer. `more` says whether another page is left. " +
             "An empty list means nothing matched.",
 
         //the form claude fills in
         inputSchema: z.object({
           query: z.string().describe("The topic to search for, in a few words, not the user's whole sentence."),
           source: z.enum(["youtube", "linkedin", "all"]).describe("Where to search: the user's choice, or all."),
+          page: z.number().int().min(1).max(3).default(1).describe("Which part of the results to get. 1 is the best matches. When the user wants more, ask for the next page with the same query and source.")
         })
         },
 
         //3rd. the function that runs when Claude calls the tool
         async (input) => {
           const room = env.ROOM.get(env.ROOM.idFromName(sub)); //find the person's room
-          const answer = await room.search(input.query, input.source) //send the query and where to look, wait for the extension
+          const answer = await room.search(input.query, input.source,input.page) //send the query and where to look, wait for the extension
           if (answer.problem === "not_connected") {
             return {
               isError: true,
@@ -79,7 +81,7 @@ const mcpHandler = {
           }
           return {
             content: [
-              { type: "text", text: JSON.stringify(answer.saves)},
+              { type: "text", text: JSON.stringify({saves: answer.saves, more: answer.more}) },
             ]
           }
         }

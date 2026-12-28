@@ -101,3 +101,10 @@ it("passes on where to search", async () => {
   await joinAsExtension(room, ({ id, source }, socket) => socket.send(JSON.stringify({ id, saves: [{ source }] })));
   expect(await room.search("RAG", "linkedin")).toEqual({ saves: [{ source: "linkedin" }] });
 });
+
+it("passes on which page to send, and whether more is left", async () => {
+  const room = roomOf("pages");
+  await joinAsExtension(room, ({ id, page }, socket) => socket.send(JSON.stringify({ id, saves: [{ page }], more: page < 3 })));
+  expect(await room.search("RAG", "all", 2)).toEqual({ saves: [{ page: 2 }], more: true });
+  expect(await room.search("RAG", "all", 3)).toEqual({ saves: [{ page: 3 }], more: false });
+});
