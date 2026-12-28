@@ -27,7 +27,7 @@ sort out the good ones, when the right ones were already saved during our last
 research or doom-scroll.
 
 SaveAndRead makes your saved items across YouTube and LinkedIn searchable by
-meaning, with everything staying on your computer.
+meaning. Everything stays on your computer, unless you choose to use it in Claude.
 
 ## ⚙️ How it works
 
@@ -72,6 +72,21 @@ Then open `chrome://extensions`, turn on **Developer mode**, click **Load
 unpacked** and choose the `extension` folder.
 
 </details>
+
+## 💬 Use it in Claude
+
+Ask Claude about your saves and get them back as cards, in the chat.
+
+1. In the SaveAndRead popup, turn on **Connect AI apps** and sign in with
+   Google.
+2. In Claude's settings, open **Connectors**, add a custom connector and paste:
+   ```
+   https://saveandread-connector.saveandread.workers.dev/mcp
+   ```
+3. Sign in with the same Google account.
+4. Keep Chrome open and ask: "What did I save about system design?"
+
+It needs version 0.15.0 or later from the Chrome Web Store.
 
 ## 🛠️ Under the hood
 
@@ -123,12 +138,8 @@ Every decision, with the alternatives turned down, is in
 
 **A reranker.** I tested a second model (ms-marco-MiniLM, 23 MB) that sorts the
 top 50 results again. Out of 75 searches, it found more of the good saves in
-the top 10 for 27, fewer for 5, and the same for 43. It isn't in the extension
-yet. [When should we use reranking?](https://manishbista.com/blog/when-to-use-reranking/)
-
-**Search from Claude.** I'm connecting SaveAndRead to Claude through MCP, so you
-can ask a question and get an answer with links from your own saves. Sign-in
-works, and the search tool is being built.
+the top 10 for 27, fewer for 5, and the same for 43. Claude's searches use it;
+the extension's own search page doesn't yet. [When should we use reranking?](https://manishbista.com/blog/when-to-use-reranking/)
 
 ## 🔒 Privacy
 
