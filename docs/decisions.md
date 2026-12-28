@@ -331,7 +331,8 @@ Otherwise a topic search marks a short line full of the query's words
 │          is removed, so a leaked one does little harm
 ├── Extension's side
 │   └── ✅ sign in once in the extension — the server puts the extension in
-│          a room named after that email while it stays connected
+│          a room named after that person's Google ID while it stays connected;
+│          an email can change, the ID can't
 ├── Matching the two
 │   ├── ✅ same Google account on both sides — the account picked in each
 │   │      sign-in is all that is compared; the Claude login and the Chrome
@@ -341,3 +342,65 @@ Otherwise a topic search marks a short line full of the query's words
 └── ❌ our own user database with passwords — nothing to store about users;
        Google proves identity and saves stay in the extension
 ```
+
+## How does an AI app search saves that live in the browser?
+
+A search goes: AI app → `search_saves` on the server → the user's room → their
+extension, which searches → back the same way.
+
+```
+├── Where the saves are searched
+│   ├── ❌ on the server, as Notion and Readwise do — works with the browser
+│   │      closed, but we would store everyone's saves
+│   └── ✅ in the extension — saves stay private; Chrome has to be open
+├── Reaching the extension
+│   ├── ❌ the server calls it — a browser has no address to call
+│   └── ✅ the extension opens a WebSocket and keeps it open
+├── Where the AI app's request and the extension meet (they can reach
+│   different machines)
+│   ├── ❌ the Worker's memory — each machine has its own
+│   └── ✅ a Durable Object per user, the "room" — one place, found by Google ID
+│       ├── ✅ numbers each question — answers can come back in any order
+│       ├── ✅ sleeps between searches while the connection stays open — an
+│       │      awake room is billed the whole time
+│       ├── ✅ stops waiting after 30 seconds, or at once if the extension leaves
+│       └── ✅ two computers connected → asks the one that connected last
+├── How the extension signs in
+│   ├── ❌ Chrome's getAuthToken — less code, but a second sign-in system, tied
+│   │      to Chrome's Google accounts, and it gives a token for Google's
+│   │      services when we only need to know who the person is
+│   └── ✅ our own sign-in, the one AI apps use, with PKCE
+│       ├── ✅ two kinds of token: an AI app's can only search, the extension's
+│       │      can only answer — a leaked one can't pose as the other side
+│       ├── ✅ a token works for 1 hour and is renewed; signing in again is only
+│       │      needed after 30 days unused
+│       └── ✅ an on/off switch in the popup — off cancels the token, and is how
+│              you change to another Google account
+├── Showing the token when the WebSocket opens (browsers can't set an
+│   Authorization header there)
+│   ├── ❌ in the web address — addresses end up in logs
+│   ├── ❌ as the first message — a stranger is connected before we know whose
+│   │      room it is
+│   ├── ✅ in the list of protocols, as Kubernetes and OpenAI's Realtime API do —
+│   │      checked before anything opens
+│   └── ⏸ check it again while connected — today a cancelled token's open
+│          connection lasts until it closes; the switch closes it itself
+├── Staying connected
+│   ├── ✅ a ping every 20 seconds — Chrome stops an idle extension after 30
+│   └── ✅ after a drop, retry after 1, 2, 4, 8, 16 seconds, then every minute
+└── Naming
+    └── ✅ "AI apps", not "Claude" — MCP is an open standard; only Claude has
+           been tried so far
+```
+
+**Rethink this when:**
+
+- People want to search with Chrome closed, or from a phone while the computer
+  is off. That means storing saves on a server.
+- There are more than about 20 browsers open all day. Each sends about 4,300
+  pings a day and the free plan allows 100,000 requests; it isn't clear whether
+  Cloudflare's 20-messages-count-as-1 rule applies there. The paid plan, from
+  $5 a month, does apply it.
+- An AI app that isn't Claude can't sign in. The server accepts apps that
+  describe themselves at a URL (CIMD), and not the older way of registering
+  (DCR).

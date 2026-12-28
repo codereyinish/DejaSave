@@ -123,3 +123,37 @@ it("cancels the card when the extension disconnects", async () => {
   expect((await callMcp(card.access_token)).status).toBe(401); // no longer known
   expect((await post({ grant_type: "refresh_token", refresh_token: card.refresh_token })).status).toBe(400);
 });
+
+async function getCard(clientId, redirectUri) {
+  const code = await getCode(clientId, redirectUri);
+  return (await swapCode(clientId, redirectUri, code, SECRET)).json();
+}
+const encode = (token) => btoa(token).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const join = (protocols) =>
+  visit("/extension", { headers: { Upgrade: "websocket", ...(protocols && { "Sec-WebSocket-Protocol": protocols }) } });
+
+it("lets the extension join the room of the person who signed in", async () => {
+  const card = await getCard(EXTENSION, EXTENSION_REDIRECT);
+  const joined = await join(`saveandread, token.${encode(card.access_token)}`);
+  expect(joined.status).toBe(101);
+  expect(joined.headers.get("Sec-WebSocket-Protocol")).toBe("saveandread");
+  joined.webSocket.accept();
+  joined.webSocket.addEventListener("message", ({ data }) => {
+    const { id, query } = JSON.parse(data);
+    joined.webSocket.send(JSON.stringify({ id, saves: [{ title: `About ${query}` }] }));
+  });
+  const roomOf = (googleId) => env.ROOM.get(env.ROOM.idFromName(googleId));
+  expect(await roomOf("1234").search("RAG")).toEqual({ saves: [{ title: "About RAG" }] });
+  expect(await roomOf("9999").search("RAG")).toEqual({ problem: "not_connected" });
+});
+
+it("doesn't let an AI app's token join as the extension", async () => {
+  const card = await getCard(APP, APP_REDIRECT);
+  expect((await join(`saveandread, token.${encode(card.access_token)}`)).status).toBe(403);
+});
+
+it("refuses to open a connection without a valid token", async () => {
+  expect((await join()).status).toBe(401);
+  expect((await join("saveandread, token.%%%")).status).toBe(401);
+  expect((await join(`saveandread, token.${encode("1234:made:up")}`)).status).toBe(401);
+});

@@ -4,6 +4,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { consentPage } from "./consent-page.js";
 import { ANSWER_SCOPE, READ_SCOPE, extensionClient, extensionClientId, scopeFor } from "./extension-client.js";
 import { z } from "zod";
+import { joinRoom } from "./join-room.js";
 
 // Cloudflare finds the room class through this file.
 export { Room } from "./room.js";
@@ -82,6 +83,7 @@ const pagesHandler = {
     const url = new URL(request.url);
     try {
       if (url.pathname === "/extension.json") return Response.json(extensionClient(ORIGIN));
+      if (url.pathname === "/extension") return joinRoom(request, env);
 
       // 1. An AI app's or the extension's window arrives: ask "Allow?"
       if (url.pathname === "/authorize" && request.method === "GET") {

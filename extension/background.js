@@ -2,6 +2,7 @@
 // it receives messages from the popup and from youtube.js or linkedin.js running in a tab.
 
 importScripts("connect.js"); // signIn, signOut, getCard
+importScripts("live.js"); // joinRoom, leaveRoom
 
 const PLAYLISTS_URL = "https://www.youtube.com/feed/playlists";
 
@@ -39,9 +40,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "connect") {
     signIn()
       .then(() => chrome.storage.local.set({ connectError: "" }))
+      .then(joinRoom)
       .catch((error) => chrome.storage.local.set({ connectError: error.message }));
   }
-  if (message.type === "disconnect") signOut();
+  if (message.type === "disconnect") {
+    leaveRoom();
+    signOut();
+  }
 
   // Then import the ones you ticked, one by one, in a single tab.
   if (message.type === "import-selected") importPlaylists(message.ids, true);

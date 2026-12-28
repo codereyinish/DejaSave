@@ -185,10 +185,14 @@ connect.addEventListener("change", () => {
 
 async function showConnection() {
   const { card, connectError } = await chrome.storage.local.get(["card", "connectError"]);
+  const { unreachable } = await chrome.storage.session.get("unreachable");
   const state = document.getElementById("connect-state");
   connect.checked = Boolean(card);
   state.textContent = card ? "Disconnect AI apps" : "Connect AI apps";
-  document.getElementById("connect-error").textContent = !card && connectError ? `Couldn't connect: ${connectError}` : "";
+  document.getElementById("connect-error").textContent =
+    card && unreachable ? "Can't reach the server. Trying again every minute."
+    : !card && connectError ? `Couldn't connect: ${connectError}`
+    : "";
 }
 chrome.storage.onChanged.addListener(showConnection);
 showConnection();
