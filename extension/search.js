@@ -1,6 +1,7 @@
 // The search page: embeds any saves still missing a vector, then ranks your
 // saves by how close in meaning they are to what you type.
 import { embedSaves, openVectors, putVectors, idb, pieces } from "./embed.js";
+import { best, dot } from "./rank.js";
 
 const text = document.getElementById("text");
 const button = document.getElementById("search");
@@ -117,6 +118,10 @@ await moveEmbeddingsOffSaves();
 await navigator.locks.request("embedding", embedMissing);
 library = await loadLibrary();
 
+// Each search gets a number; a search started meanwhile makes it stop, so
+// an older, slower search never draws over a newer one.
+let searches = 0;
+
 // Opened from the popup's search box: run what was typed there.
 const q = new URLSearchParams(location.search).get("q");
 if (q) {
@@ -168,10 +173,6 @@ async function loadLibrary() {
   const [keys, vectors] = await Promise.all([idb(store.getAllKeys()), idb(store.getAll())]);
   return { saves, vectors: new Map(keys.map((key, i) => [key, vectors[i]])) };
 }
-
-// Each search gets a number; a search started meanwhile makes it stop, so
-// an older, slower search never draws over a newer one.
-let searches = 0;
 
 async function run() {
   if (!text.value.trim()) return;
@@ -258,25 +259,6 @@ async function markAnswers(next, rows) {
 // evaluation") are too short to be an answer and are left out.
 function sentencesOf(text) {
   return text.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter((s) => s.split(/\s+/).length >= 6);
-}
-
-
-// A LinkedIn post keeps a list of vectors, one per piece: it scores as its
-// best piece, so a match anywhere in the post counts, and that piece is kept
-// to look for the answer in. A video has one vector. (A bare list is how
-// posts were kept before PIECES_VERSION, until they are embedded again.)
-function best(query, vector) {
-  const list = vector.pieces ?? (Array.isArray(vector) ? vector : null);
-  if (!list) return { score: dot(query, vector), piece: 0 };
-  const scores = list.map((v) => dot(query, v));
-  const piece = scores.indexOf(Math.max(...scores));
-  return { score: scores[piece], piece };
-}
-
-function dot(a, b) {
-  let sum = 0;
-  for (let i = 0; i < a.length; i++) sum += a[i] * b[i];
-  return sum;
 }
 
 // One result: the video's thumbnail and title, linking to the video on its

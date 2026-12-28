@@ -53,7 +53,16 @@ function openSocket(token) {
     }, PING_MS);
   };
   opened.onmessage = ({ data }) => {
-    if (data === "pong") answered = true;
+    if (data === "pong") {
+      answered = true;
+      return;
+    }
+    // The room asks a question: { id, query }. The id goes back with the
+    // answer, so the room knows which question it belongs to.
+    const { id, query } = JSON.parse(data);
+    answerSearch(query)
+      .then((saves) => ({ id, saves }), (error) => ({ id, error: error.message }))
+      .then((reply) => opened.readyState === WebSocket.OPEN && opened.send(JSON.stringify(reply)));
   };
   opened.onclose = ended;
 

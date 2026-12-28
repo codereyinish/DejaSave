@@ -103,7 +103,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     markEmbedded(message.keys).then(() => sendResponse());
     return true;
   }
-  if (message.type === "embed-done") chrome.offscreen.closeDocument().catch(() => {});
+  // A question that came in meanwhile keeps it open; it asks again afterwards.
+  if (message.type === "embed-done" && !answering) chrome.offscreen.closeDocument().catch(() => {});
 
   if (message.type === "store-saves") {
     storeSaves(message.items).then((total) => {
@@ -260,13 +261,46 @@ async function runEnrich() {
 // After an import, and enrichment if there is a key, embed new saves in an invisible page:
 // the model can't run here, since Chrome stops this script after ~30
 // seconds without events, and embedding many saves takes minutes.
-// Only one such page can be open; if it already is, it carries on.
+// Only one such page can be open; if it already is, it is told to look again.
 async function embedNew() {
   const { saves = {} } = await chrome.storage.local.get("saves");
   if (!Object.values(saves).some((s) => !s.embedded)) return;
-  await chrome.offscreen
-    .createDocument({ url: "offscreen.html", reasons: ["WORKERS"], justification: "Runs the embedding model on new saves" })
-    .catch(() => {});
+  if (!(await openInvisiblePage())) askInvisiblePage({ type: "embed-new" }).catch(() => {});
+}
+
+// Returns whether it opened one; false if it was open already.
+function openInvisiblePage() {
+  return chrome.offscreen
+    .createDocument({ url: "offscreen.html", reasons: ["WORKERS"], justification: "Runs the embedding model on new saves and on searches from your AI apps" })
+    .then(() => true, () => false);
+}
+
+// The page may still be loading its scripts, so a message nobody received is
+// sent again, for up to 5 seconds.
+async function askInvisiblePage(message) {
+  for (let tries = 0; ; tries++) {
+    try {
+      return await chrome.runtime.sendMessage(message);
+    } catch (error) {
+      if (tries === 25) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
+}
+
+// A search from an AI app, passed on by live.js. The model runs in the
+// invisible page, which stays open a little for the next search.
+let answering = 0;
+async function answerSearch(query) {
+  answering += 1;
+  try {
+    await openInvisiblePage();
+    const answer = await askInvisiblePage({ type: "answer-search", query });
+    if (answer?.saves) return answer.saves;
+    throw new Error(answer?.error || "The extension couldn't search");
+  } finally {
+    answering -= 1;
+  }
 }
 
 // Re-read saves just before writing, so a playlist stored meanwhile isn't lost.

@@ -388,6 +388,19 @@ extension, which searches → back the same way.
 ├── Staying connected
 │   ├── ✅ a ping every 20 seconds — Chrome stops an idle extension after 30
 │   └── ✅ after a drop, retry after 1, 2, 4, 8, 16 seconds, then every minute
+├── Answering a search
+│   ├── ✅ in the invisible page that already embeds new saves — the background
+│   │      script can't run the model
+│   ├── ✅ the same ranking as the search page, from one shared file
+│   ├── ✅ the best 20 videos and 10 LinkedIn saves — the AI app reads them all
+│   │      and picks, so the extension needs no reranker
+│   ├── ✅ up to 500 characters of each; for a post, the part that matched best
+│   ├── ✅ saves not prepared yet → say so; an empty list would mean "you have
+│   │      nothing saved"
+│   └── How long the model stays in memory after a search
+│       ├── ❌ closed at once — an AI app often searches several times in a row
+│       ├── ❌ minutes or an hour — holds about 900 MB to save about 0.6 seconds
+│       └── ✅ 15 seconds — an estimate, to check against real searches
 └── Naming
     └── ✅ "AI apps", not "Claude" — MCP is an open standard; only Claude has
            been tried so far

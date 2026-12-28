@@ -17,7 +17,7 @@ const mcpHandler = {
   fetch(request, env, ctx){
     // The extension's card can't be used to search, only to answer.
     if (!ctx.auth.scope.includes(READ_SCOPE)) return insufficientScope(ctx.auth, [READ_SCOPE]);
-    const {email} = ctx.props //get email from previosuly signed in from KV notebook
+    const {sub, email} = ctx.props //get google id and email from previosuly signed in from KV notebook
     return createMcpHandler( ()=> {
       const server = new McpServer(
         {
@@ -53,20 +53,31 @@ const mcpHandler = {
         },
 
         //3rd. the function that runs when Claude calls the tool
-        (input) => {
-          const saves = [
-            {
-              title: "FAKE TEST SAVE: RAG explained",
-              link: "https://www.youtube.com/watch?v=test",
-              excerpt: "How retrieval finds the right text before the model answers.",
-            },
-          ];
+        async (input) => {
+          const room = env.ROOM.get(env.ROOM.idFromName(sub)); //find the person's room
+          const answer = await room.search(input.query) //send the query, wait for the extension
+          if (answer.problem === "not_connected") {
+            return {
+              isError: true,
+              content: [
+                { type: "text", text: `Can't reach the user's saves. Ask them to check that Chrome is open and "Connect AI apps" is switched on in the SaveAndRead extension, signed in as ${email}. This doesn't mean they have nothing saved.` },
+              ]
+            };
+          }
+          if (answer.problem) {
+            return {
+              isError: true,
+              content: [
+                { type: "text", text: `The search didn't finish: ${answer.reason ?? "the extension took too long to answer"}. Try once more. This doesn't mean they have nothing saved.` },
+              ]
+            };
+          }
           return {
             content: [
-              { type: "text", text: JSON.stringify(saves) },
+              { type: "text", text: JSON.stringify(answer.saves)},
             ]
-          };
-        },
+          }
+        }
       );
 
       //3. Hand the server back, then answer the request
