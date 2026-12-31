@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <!-- SaveAndRead: a bookmark with eyes, looking for what you saved. -->
+  <!-- DejaSave: a bookmark with eyes, looking for what you saved. -->
   <rect width="128" height="128" rx="30" fill="#0D0E10"/>
   <path d="M42 18h44a11 11 0 0 1 11 11v81L64 87l-33 23V29a11 11 0 0 1 11-11z" fill="#7CFF3A"/>
   <circle cx="60" cy="48" r="8.5" fill="#0D0E10"/>

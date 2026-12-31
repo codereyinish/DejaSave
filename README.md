@@ -1,4 +1,4 @@
-<h1 align="center"><img src="extension/icons/icon-128.png" width="44" align="top" alt=""> SaveAndRead</h1>
+<h1 align="center"><img src="extension/icons/icon-128.png" width="44" align="top" alt=""> DejaSave</h1>
 
 <p align="center">Search everything you saved already on the internet.</p>
 
@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/semantic-search-7CFF3A?labelColor=0D0E10" alt="Semantic search">
   <img src="https://img.shields.io/badge/runs-local-7CFF3A?labelColor=0D0E10" alt="Runs local">
   <img src="https://img.shields.io/badge/model-multilingual--e5--small-7CFF3A?labelColor=0D0E10&logo=huggingface&logoColor=7CFF3A" alt="Model: multilingual-e5-small">
-  <img src="https://img.shields.io/github/v/tag/codereyinish/SaveAndRead?label=version&labelColor=0D0E10&color=7CFF3A" alt="Latest version">
+  <img src="https://img.shields.io/github/v/tag/codereyinish/DejaSave?label=version&labelColor=0D0E10&color=7CFF3A" alt="Latest version">
   <img src="https://img.shields.io/badge/license-MIT-7CFF3A?labelColor=0D0E10" alt="MIT license">
 </p>
 
@@ -31,7 +31,7 @@ searching the internet and going through a bunch of videos and articles to
 sort out the good ones, when the right ones were already saved during our last
 research or doom-scroll.
 
-SaveAndRead makes your saved items across YouTube and LinkedIn searchable by
+DejaSave makes your saved items across YouTube and LinkedIn searchable by
 meaning. Everything stays on your computer, unless you choose to use it in Claude.
 
 ## ⚙️ How it works
@@ -50,7 +50,7 @@ meaning. Everything stays on your computer, unless you choose to use it in Claud
 
 ## 📦 Install
 
-**[Add SaveAndRead to Chrome](https://chromewebstore.google.com/detail/mgpnlckhaekclpbkeecdjfpgoneepndd)**
+**[Add DejaSave to Chrome](https://chromewebstore.google.com/detail/mgpnlckhaekclpbkeecdjfpgoneepndd)**
 from the Chrome Web Store, then pin it from the puzzle icon in the toolbar.
 
 The first search downloads the search model once (~118 MB).
@@ -61,8 +61,8 @@ The first search downloads the search model once (~118 MB).
 You need [Git](https://git-scm.com/) and [Node.js](https://nodejs.org/).
 
 ```sh
-git clone https://github.com/codereyinish/SaveAndRead.git
-cd SaveAndRead
+git clone https://github.com/codereyinish/DejaSave.git
+cd DejaSave
 npm install
 ```
 
@@ -75,7 +75,7 @@ unpacked** and choose the `extension` folder.
 
 Ask Claude about your saves and get them back as cards, in the chat.
 
-1. In the SaveAndRead popup, turn on **Connect AI apps** and sign in with
+1. In the DejaSave popup, turn on **Connect AI apps** and sign in with
    Google.
 2. In Claude's settings, open **Connectors**, add a custom connector and paste:
    ```
@@ -148,7 +148,7 @@ only outside connections are the model downloads from Hugging Face, YouTube
 thumbnails, and the YouTube Data API for video details.
 
 If you switch on **AI apps** (off by default), you sign in with Google, and
-the saves that match an AI app's search pass through SaveAndRead's server to
+the saves that match an AI app's search pass through DejaSave's server to
 that app. The server doesn't store them.
 The full [privacy policy](docs/privacy.md) lists each one.
 
@@ -160,4 +160,4 @@ Fitness training with mr.mohsin khan, Sailing Through Wind and Sea and Paws
 Family's, used under the
 [Creative Commons Attribution licence](https://creativecommons.org/licenses/by/3.0/)
 ([links to each video](docs/store-listing.md)). They are not affiliated with
-SaveAndRead. The LinkedIn posts and people are made up.
+DejaSave. The LinkedIn posts and people are made up.

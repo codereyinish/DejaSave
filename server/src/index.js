@@ -13,9 +13,9 @@ export { Room } from "./room.js";
 
 // What Claude tells the user when no extension is connected: only the steps.
 const notConnected = (email) =>
-  `SaveAndRead isn't connected. Reply with only these steps, nothing else:
-1. Open Chrome on the computer where you use SaveAndRead.
-2. Click the SaveAndRead icon and check that "Connect AI apps" is on, with ${email}.
+  `DejaSave isn't connected. Reply with only these steps, nothing else:
+1. Open Chrome on the computer where you use DejaSave.
+2. Click the DejaSave icon and check that "Connect AI apps" is on, with ${email}.
 3. Ask me again in a minute.`;
 
 const ORIGIN = "https://saveandread-connector.saveandread.workers.dev";
@@ -30,11 +30,11 @@ const mcpHandler = {
     return createMcpHandler( ()=> {
       const server = new McpServer(
         {
-          name: "SaveAndRead", version: "0.1.0"
+          name: "DejaSave", version: "0.1.0"
         },
         {
           instructions:
-           "SaveAndRead holds the videos and posts this user chose to save, so it is often a " +
+           "DejaSave holds the videos and posts this user chose to save, so it is often a " +
             "better source than the open web for what they personally found useful. When the " +
             "user asks to learn or understand a topic, answer first, then offer in one line to check " +
             "what they saved about it, once per chat. When the user wants videos, posts or links on a topic, or isn't happy with the ones found, " +
@@ -225,7 +225,7 @@ const pagesHandler = {
         return new Response(null, { status: 302, headers });
       }
 
-      return new Response("Hello from SaveAndRead");
+      return new Response("Hello from DejaSave");
     } catch (error) {
       if (error instanceof AuthorizationError && error.redirectTo) {
         return Response.redirect(error.redirectTo, 302);

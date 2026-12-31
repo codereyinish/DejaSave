@@ -1,6 +1,6 @@
-# SaveAndRead privacy policy
+# DejaSave privacy policy
 
-SaveAndRead lets you search the videos you saved on YouTube and the posts you saved on LinkedIn by what they mean. Importing and searching happen in your own browser, without an account, and there are no analytics. Your saves leave your browser only if you turn on *AI apps*, which is off by default; see [If you turn on AI apps](#if-you-turn-on-ai-apps).
+DejaSave lets you search the videos you saved on YouTube and the posts you saved on LinkedIn by what they mean. Importing and searching happen in your own browser, without an account, and there are no analytics. Your saves leave your browser only if you turn on *AI apps*, which is off by default; see [If you turn on AI apps](#if-you-turn-on-ai-apps).
 
 ## What it reads
 
@@ -19,19 +19,19 @@ Your saves, and the numbers the search model computes from them, are stored in y
 - **Hugging Face** (`huggingface.co`), once for each model: to download the open search model (`multilingual-e5-small`) and, the first time an AI app searches, a second one that orders the results (`ms-marco-MiniLM-L-6-v2`). Your browser then keeps them, and all searching runs on your computer. No saves or searches are sent.
 - **YouTube thumbnails** (`i.ytimg.com`): to show the picture of each video in your search results, as YouTube itself does.
 
-- **SaveAndRead's server and Google sign-in**, only if you turn on *AI apps*, as described next.
+- **DejaSave's server and Google sign-in**, only if you turn on *AI apps*, as described next.
 
 ## If you turn on AI apps
 
 This lets an AI app you choose, such as Claude, search your saves while Chrome is open. It is off until you switch it on in the popup.
 
-- **Sign-in.** You sign in with Google, once in the extension and once in the AI app. SaveAndRead's server, which runs on Cloudflare, receives your Google account ID and email address. It uses them to connect the AI app to your own browser and nobody else's, and to tell you which account to use. It keeps them with your sign-in, which lapses after 30 days without use.
+- **Sign-in.** You sign in with Google, once in the extension and once in the AI app. DejaSave's server, which runs on Cloudflare, receives your Google account ID and email address. It uses them to connect the AI app to your own browser and nobody else's, and to tell you which account to use. It keeps them with your sign-in, which lapses after 30 days without use.
 - **Searches.** When the AI app searches, its search goes through the server to your browser, and the matching saves go back the same way: titles, links and excerpts, and the full text of the posts it shows you as cards. The server passes them on and does not store them. The AI app then handles them under its own privacy policy.
 - **Cards.** Cards shown inside the AI app load thumbnails from YouTube and posts from LinkedIn, so those sites can see the request, as on any page that embeds them.
-- **Turning it off.** The same switch disconnects your browser and cancels its access. You can also remove SaveAndRead in the AI app's settings.
+- **Turning it off.** The same switch disconnects your browser and cancels its access. You can also remove DejaSave in the AI app's settings.
 
-SaveAndRead does not sell your data, does not share it with anyone but the AI apps you connect, and does not use it for anything but your own search.
+DejaSave does not sell your data, does not share it with anyone but the AI apps you connect, and does not use it for anything but your own search.
 
 ## Questions
 
-Open an issue at https://github.com/codereyinish/SaveAndRead/issues.
+Open an issue at https://github.com/codereyinish/DejaSave/issues.

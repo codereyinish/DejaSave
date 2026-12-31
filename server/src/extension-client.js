@@ -1,4 +1,4 @@
-// How the server knows the SaveAndRead extension when it asks for a card.
+// How the server knows the DejaSave extension when it asks for a card.
 // Like an AI app, it is named by a URL holding a description of itself; the
 // server serves that description at /extension.json.
 
@@ -15,7 +15,7 @@ export const extensionClientId = (origin) => `${origin}/extension.json`;
 
 export const extensionClient = (origin) => ({
   client_id: extensionClientId(origin),
-  client_name: "SaveAndRead extension",
+  client_name: "DejaSave extension",
   redirect_uris: REDIRECT_URIS,
   grant_types: ["authorization_code", "refresh_token"],
   response_types: ["code"],

@@ -735,7 +735,7 @@ December 2026).
 ```
 ├── ❌ users paste a rule into their own Claude settings — nobody will
 ├── ❌ the "Tools already loaded" setting — made no difference in #1105's test
-├── ⏸ a connector name that says what is inside, such as "SaveAndRead saved
+├── ⏸ a connector name that says what is inside, such as "DejaSave saved
 │      videos and posts" — in that test, use went from 31% to 66% of chats
 ├── ⏸ a skill, whose one-line summary Claude sees from the start — with the
 │      name, 80%; needs a paid plan

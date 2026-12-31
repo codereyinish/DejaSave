@@ -14,7 +14,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const POSTS = "[data-chameleon-result-urn]";
 
 const seen = new Set(); // ids already read on this visit, so none is read twice
-const strip = showStrip("SaveAndRead can import the posts saved on this page.");
+const strip = showStrip("DejaSave can import the posts saved on this page.");
 let reading = false;
 
 const importButton = document.createElement("button");
@@ -26,10 +26,10 @@ importButton.addEventListener("click", start, { once: true });
 strip.append(importButton);
 
 async function start() {
-  strip.textContent = "SaveAndRead: looking for your saved posts…";
+  strip.textContent = "DejaSave: looking for your saved posts…";
   await waitFor(POSTS);
   if (!document.querySelector(POSTS)) {
-    strip.textContent = "SaveAndRead: found 0 posts — LinkedIn may have changed this page.";
+    strip.textContent = "DejaSave: found 0 posts — LinkedIn may have changed this page.";
     return;
   }
   await readNew();
@@ -49,7 +49,7 @@ async function readNew() {
       const posts = boxes.map(readBox);
       for (const post of posts) seen.add(post.id);
       chrome.runtime.sendMessage({ type: "store-posts", items: posts }, (reply) => {
-        strip.textContent = `SaveAndRead: read ${seen.size} posts (${reply.total} saves in total). Scroll or click "Show more results" for more.`;
+        strip.textContent = `DejaSave: read ${seen.size} posts (${reply.total} saves in total). Scroll or click "Show more results" for more.`;
       });
     }
   } finally {

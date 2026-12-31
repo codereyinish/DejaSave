@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "SaveAndRead",
-  "version": "0.15.2",
+  "name": "DejaSave: Search Saved Posts & Videos for LinkedIn & YouTube™",
+  "version": "0.17.0",
   "minimum_chrome_version": "116",
   "cross_origin_embedder_policy": { "value": "require-corp" },
   "cross_origin_opener_policy": { "value": "same-origin" },
-  "description": "Search everything you save on YouTube and LinkedIn, all in one place.",
+  "description": "You've seen it before. Now find it. Search what you saved on LinkedIn and YouTube by meaning, right on your computer.",
   "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
   "permissions": ["storage", "alarms", "offscreen", "identity"],
   "action": {
-    "default_title": "SaveAndRead",
+    "default_title": "DejaSave",
     "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" },
     "default_popup": "popup.html"
   },
