@@ -34,17 +34,20 @@ Your saves are stored and searched on your computer, with no account and no trac
 
 SaveAndRead is not affiliated with YouTube, LinkedIn or Anthropic.
 
-Videos shown in the screenshots are by Vuk Rosić, Brandon Rohrer, Hassan Habib, Geek's Lesson and My CS, used under the Creative Commons Attribution licence. They are not affiliated with SaveAndRead.
+Videos shown in the screenshots are by BraveHub, Ai Guru, Vuk Rosić, Hassan Habib, Academic Lesson, My CS, Smokin' & Grillin with AB, Fitness training with mr.mohsin khan, Sailing Through Wind and Sea and Paws Family's, used under the Creative Commons Attribution licence. They are not affiliated with SaveAndRead.
 
 **Screenshots** (1280×800), in this order: search across both sources; search by meaning, with a highlighted answer; the three steps to import; Claude suggesting videos from the saves. The LinkedIn posts, the playlists and Claude's answer are made up. The videos are real, published under YouTube's [Creative Commons Attribution licence](https://creativecommons.org/licenses/by/3.0/) (checked on 30 December 2026), with thumbnails resized:
 
+- [The Complete AI Roadmap 2025](https://www.youtube.com/watch?v=yK0o_nh4t-U), BraveHub
+- [Neural Networks from Scratch](https://www.youtube.com/watch?v=vJxK8qWDcdA), Ai Guru
 - [Become AI Researcher From Scratch](https://www.youtube.com/watch?v=44l-xL7OKLo), Vuk Rosić
-- [Math For AI Research](https://www.youtube.com/watch?v=xDXyepdjfMs), Vuk Rosić
-- [How Deep Neural Networks Work](https://www.youtube.com/watch?v=ILsA4nyG7I0), Brandon Rohrer
-- [How convolutional neural networks work, in depth](https://www.youtube.com/watch?v=JB8T_zN7ZC0), Brandon Rohrer
 - [How LLMs Actually Work](https://www.youtube.com/watch?v=z1y-rofxDKU), Hassan Habib
-- [Machine Learning with Python](https://www.youtube.com/watch?v=KnxWoL9wk4c), Geek's Lesson
+- [Machine Learning for Beginners](https://www.youtube.com/watch?v=GHCt3rUFXBU), Academic Lesson
 - [Python Tutorial - Python for Beginners](https://www.youtube.com/watch?v=P3EKA_7CCFY), My CS
+- [Beef Rigatoni Made Easy](https://www.youtube.com/watch?v=uht9kUC3zH0), Smokin' & Grillin with AB
+- [Kettlebell lifting, two arms](https://www.youtube.com/watch?v=WlmWj8NNCxo), Fitness training with mr.mohsin khan
+- [Philippines Classic Harana Guitar Music](https://www.youtube.com/watch?v=zqPfdwUbKw0), Sailing Through Wind and Sea
+- [Funny cat moments](https://www.youtube.com/watch?v=Kd8-yWRLfoI), Paws Family's
 
 ## Privacy practices
 
