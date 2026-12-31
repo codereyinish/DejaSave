@@ -19,17 +19,17 @@ Then one day you need to research that exact topic. But your saved list never se
 
 SaveAndRead puts that list back to work. Bring in the YouTube videos and LinkedIn posts you saved, search them by meaning, and find the right one the moment you need it.
 
-Import your saves
+1. IMPORT YOUR SAVES
 Choose the YouTube playlists you want and bring in your saved posts from LinkedIn. More platforms are coming.
 
-Search your own way
+2. SEARCH YOUR OWN WAY
 Type a topic, a question or whatever you remember. SaveAndRead looks for the meaning, so you don't need the exact title or words. In LinkedIn posts, it can also highlight the sentence that best answers your search.
 
-Search inside AI apps
+3. SEARCH INSIDE AI APPS
 Connect SaveAndRead to Claude and ask what you've saved on any topic. The videos and posts appear in your chat, ready to open.
 Setup guide: https://github.com/codereyinish/SaveAndRead#-use-it-in-claude
 
-Your saves stay private
+YOUR SAVES STAY PRIVATE
 Your saves are stored and searched on your computer, with no account and no tracking. Connecting an AI app is optional. If you do, you sign in with Google, and only the saves that match your question pass through our server to that app. We never store them.
 
 SaveAndRead is not affiliated with YouTube, LinkedIn or Anthropic.
