@@ -56,6 +56,12 @@
     .post .answer { margin-top: .7em; padding-left: 10px; border-left: 3px solid var(--accent); }
     .open { display: block; margin-top: 10px; font-size: 13px; color: var(--muted); text-decoration: none; }
     .open:hover { text-decoration: underline; }
+    /* Shown in place of the status line while nothing is imported. */
+    #nothing { margin: 12px 0; }
+    #nothing[hidden] { display: none; }
+    #nothing b { color: var(--danger); font-weight: 500; }
+    #nothing a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+    #nothing a:hover { color: var(--accent-hover); }
     .score { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
   </style>
 </head>
@@ -71,6 +77,7 @@
   </div>
   <div id="progress" hidden><div id="bar"></div></div>
   <p id="status">Loading the model…</p>
+  <p id="nothing" hidden><b>Nothing imported yet.</b> <span><a id="import-youtube" href="#">Import from YouTube</a> or <a id="import-linkedin" href="https://www.linkedin.com/my-items/saved-posts/" target="_blank">open LinkedIn ↗</a> to search your saves.</span></p>
   <ol id="results"></ol>
   <button id="more" hidden>Load more</button>
   <script type="module" src="search.js"></script>

@@ -83,6 +83,13 @@ async function findPlaylists() {
     found.set(id, { id, name: tileName(tile, a), count: tileCount(tile), thumb: tileThumb(tile) });
   }
   const playlists = [...found.values()];
+  // Most likely signed out. The tab stays open, so you can sign in here.
+  if (!playlists.length) {
+    Object.assign(strip.style, { top: "auto", bottom: "0" }); // off YouTube's own Sign in button
+    strip.textContent = "SaveAndRead: no playlists found. Sign in to YouTube, then click the SaveAndRead icon and try again.";
+    chrome.runtime.sendMessage({ type: "no-playlists" });
+    return;
+  }
   strip.textContent = `SaveAndRead: found ${playlists.length} playlists — click the SaveAndRead icon to choose. Closing…`;
   chrome.runtime.sendMessage({ type: "playlists-found", playlists });
 }

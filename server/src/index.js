@@ -11,6 +11,13 @@ import {registerAppTool} from "@modelcontextprotocol/ext-apps/server"
 // Cloudflare finds the room class through this file.
 export { Room } from "./room.js";
 
+// What Claude tells the user when no extension is connected: only the steps.
+const notConnected = (email) =>
+  `SaveAndRead isn't connected. Reply with only these steps, nothing else:
+1. Open Chrome on the computer where you use SaveAndRead.
+2. Click the SaveAndRead icon and check that "Connect AI apps" is on, with ${email}.
+3. Ask me again in a minute.`;
+
 const ORIGIN = "https://saveandread-connector.saveandread.workers.dev";
 
 // /mcp: the door Claude knocks on with its key card. The library has already
@@ -72,7 +79,15 @@ const mcpHandler = {
             return {
               isError: true,
               content: [
-                { type: "text", text: `Can't reach the user's saves. Ask them to check that Chrome is open and "Connect AI apps" is switched on in the SaveAndRead extension, signed in as ${email}. This doesn't mean they have nothing saved.` },
+                { type: "text", text: notConnected(email) },
+              ]
+            };
+          }
+          if (answer.problem === "not_ready") {
+            return {
+              isError: true,
+              content: [
+                { type: "text", text: answer.reason },
               ]
             };
           }
@@ -113,7 +128,7 @@ const mcpHandler = {
             return {
               isError: true,
               content: [
-                { type: "text", text: `Can't reach the user's saves. Ask them to check that Chrome is open and "Connect AI apps" is switched on in the SaveAndRead extension, signed in as ${email}.` },
+                { type: "text", text: notConnected(email) },
               ],
             };
           }

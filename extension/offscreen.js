@@ -39,6 +39,7 @@ async function work(job) {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "embed-new") work(embedNew);
+  if (message.type === "prepare-models") work(prepareModels);
   if (message.type === "answer-search") {
     work(async () => {
       try {
@@ -53,11 +54,39 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 });
 
-const model = loadModel();
+// How much of the two models is downloaded, sent on only while prepareModels()
+// runs. Only their weights count: the small files finish first and would show 100%.
+const files = new Map(); // model → { loaded, total } bytes
+let reporting = false;
+let lastShare = 0;
+function onDownload(p) {
+  if (p.status !== "progress" || !p.total || !p.file.endsWith(".onnx")) return;
+  files.set(p.name, { loaded: p.loaded, total: p.total });
+  if (!reporting || files.size < 2) return;
+  const all = [...files.values()];
+  const share = all.reduce((sum, f) => sum + f.loaded, 0) / all.reduce((sum, f) => sum + f.total, 0);
+  // Whole percents only, and never backwards when another file starts.
+  if (Math.floor(share * 100) <= Math.floor(lastShare * 100)) return;
+  lastShare = share;
+  ask({ type: "models-progress", share });
+}
+
+const model = loadModel(onDownload);
 const vectors = openVectors();
 work(embedNew);
 // Loaded by the first search: preparing new saves doesn't need it.
 let reranker;
+
+// Downloads both models before the first search needs them.
+async function prepareModels() {
+  reporting = true;
+  try {
+    await Promise.all([model, (reranker ??= loadReranker(onDownload))]);
+  } finally {
+    reporting = false;
+    ask({ type: "models-progress", share: null });
+  }
+}
 
 async function embedNew() {
   const embed = await model;
@@ -91,7 +120,7 @@ async function search({ query, source, page, kept }) {
 // are among the few that are sent. `sources` lists the ones to rank.
 // Returns each source's order as [key, piece], small enough to keep.
 async function rank(query, sources, saves) {
-  const loading = (reranker ??= loadReranker());
+  const loading = (reranker ??= loadReranker(onDownload));
   loading.catch(() => {}); // reported below, where it is awaited
   const embed = await model;
   const { data } = await embed(`query: ${query.trim()}`, { pooling: "mean", normalize: true });
