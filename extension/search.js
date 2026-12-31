@@ -142,10 +142,13 @@ async function embedMissing() {
 }
 
 // Re-read saves just before writing, so a playlist stored meanwhile isn't lost.
+// The lock is the one background.js changes the saves under.
 async function markEmbedded(keys) {
-  const { saves: latest = {} } = await chrome.storage.local.get("saves");
-  for (const key of keys) if (latest[key]) latest[key].embedded = true;
-  await chrome.storage.local.set({ saves: latest });
+  await navigator.locks.request("saves", async () => {
+    const { saves: latest = {} } = await chrome.storage.local.get("saves");
+    for (const key of keys) if (latest[key]) latest[key].embedded = true;
+    await chrome.storage.local.set({ saves: latest });
+  });
 }
 
 // One-time clean-up: earlier versions kept the numbers on each save or under

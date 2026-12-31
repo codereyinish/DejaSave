@@ -71,7 +71,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // The list of playlists is stored for the popup; the Playlists tab closes.
   // Then each playlist imported before whose count changed is checked for new
   // videos, in a tab in the background, as the daily check does. A video added
-  // and one removed leave the count unchanged; Import selected catches those.
+  // and one removed leave the count unchanged; Import catches those.
   if (message.type === "playlists-found") {
     Promise.all([chrome.storage.local.get(["playlists", "saves"]), getImport()]).then(async ([{ playlists: old = [], saves = {} }, { returnTo }]) => {
       await chrome.storage.local.set({ playlists: message.playlists });
@@ -92,6 +92,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       // so you see the progress. Chrome refuses when another window has focus.
       if (returnTo) setTimeout(() => chrome.action.openPopup().catch(() => {}), POPUP_PAUSE_MS);
     });
+  }
+
+  // None found: a list loaded before is kept, and the popup can try again.
+  if (message.type === "no-playlists") setImport({});
+
+  // "Reset" in the popup, which then shows what is left, even if this failed.
+  if (message.type === "reset") {
+    reset(message.source).finally(() => sendResponse());
+    return true;
   }
 
   // The invisible embedding page asks for the saves, reports which ones now
@@ -123,6 +132,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // "Show more results".
   if (message.type === "store-posts") {
     storeSaves(message.items).then((total) => {
+      chrome.storage.local.set({ linkedinImportedAt: Date.now() }); // the popup shows the day
       sendResponse({ total });
       embedNew();
     });
@@ -185,6 +195,58 @@ async function openNext(state) {
   }
 }
 
+// Every change to the saves goes through here, one at a time: each reads all of
+// them and writes all of them back, so two at once would undo each other, and
+// a reset could see its deleted saves return. search.js takes the same lock.
+function changeSaves(change) {
+  return navigator.locks.request("saves", async () => {
+    const { saves = {} } = await chrome.storage.local.get("saves");
+    change(saves);
+    await chrome.storage.local.set({ saves });
+    return saves;
+  });
+}
+
+// Forgets everything imported from "youtube" or "linkedin". A running YouTube
+// import is stopped first, so it can't add more.
+async function reset(source) {
+  if (source === "youtube") {
+    const { tabId } = await getImport();
+    await setImport({});
+    if (tabId) await chrome.tabs.remove(tabId).catch(() => {});
+  }
+  await changeSaves((saves) => {
+    for (const key of Object.keys(saves)) if (saves[key].source === source) delete saves[key];
+  });
+  await chrome.storage.local.remove(source === "youtube" ? ["playlists", "chosen", "enrichError"] : ["linkedinImportedAt"]);
+  await chrome.storage.session.remove("ranking"); // the last search may list them
+  // The invisible page may be busy embedding what was just removed. Close it,
+  // unless it is answering a search, and let it start again on what is left.
+  if (!answering) {
+    await chrome.offscreen.closeDocument().catch(() => {});
+    await chrome.storage.session.set({ modelsProgress: null });
+  }
+  await deleteVectors(source);
+  embedNew();
+  prepareModels();
+}
+
+// embed.js keeps the vectors in IndexedDB, under the saves' own keys.
+function deleteVectors(source) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("saveandread", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("vectors");
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction("vectors", "readwrite");
+      tx.objectStore("vectors").delete(IDBKeyRange.bound(`${source}:`, `${source}:\uffff`));
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    };
+  });
+}
+
 // Saves live in chrome.storage.local, keyed by "source:id", so importing
 // the same video twice updates it instead of adding a copy. A video found
 // in several playlists keeps every playlist name. A video whose title is
@@ -193,15 +255,15 @@ async function openNext(state) {
 // A LinkedIn post has no title or playlist: it keeps its embedding while
 // its text is unchanged.
 async function storeSaves(items) {
-  const { saves = {} } = await chrome.storage.local.get("saves");
-  for (const item of items) {
-    const key = `${item.source}:${item.id}`;
-    const playlists = new Set([...(saves[key]?.playlists || []), ...(item.playlists || [])]);
-    const old = saves[key];
-    const kept = old && old.title === item.title && old.text === item.text ? old : {};
-    saves[key] = { ...kept, ...item, playlists: [...playlists] };
-  }
-  await chrome.storage.local.set({ saves });
+  const saves = await changeSaves((saves) => {
+    for (const item of items) {
+      const key = `${item.source}:${item.id}`;
+      const playlists = new Set([...(saves[key]?.playlists || []), ...(item.playlists || [])]);
+      const old = saves[key];
+      const kept = old && old.title === item.title && old.text === item.text ? old : {};
+      saves[key] = { ...kept, ...item, playlists: [...playlists] };
+    }
+  });
   return Object.keys(saves).length;
 }
 
@@ -242,23 +304,23 @@ async function runEnrich() {
     }
     const found = new Map(body.items.map((v) => [v.id, v]));
 
-    // Re-read saves just before writing, so a playlist stored meanwhile isn't lost.
-    const { saves: latest = {} } = await chrome.storage.local.get("saves");
-    for (const id of batch) {
-      const save = latest[`youtube:${id}`];
-      if (!save) continue;
-      const video = found.get(id);
-      if (video) {
-        save.description = video.snippet.description || "";
-        save.tags = video.snippet.tags || [];
-        save.language = video.snippet.defaultAudioLanguage || video.snippet.defaultLanguage || "";
-        save.published = video.snippet.publishedAt.slice(0, 10);
-        save.seconds = toSeconds(video.contentDetails.duration);
-        save.embedded = false; // embedded from its title alone until now: redo it with the description
+    await changeSaves((latest) => {
+      for (const id of batch) {
+        const save = latest[`youtube:${id}`];
+        if (!save) continue;
+        const video = found.get(id);
+        if (video) {
+          save.description = video.snippet.description || "";
+          save.tags = video.snippet.tags || [];
+          save.language = video.snippet.defaultAudioLanguage || video.snippet.defaultLanguage || "";
+          save.published = video.snippet.publishedAt.slice(0, 10);
+          save.seconds = toSeconds(video.contentDetails.duration);
+          save.embedded = false; // embedded from its title alone until now: redo it with the description
+        }
+        save.enriched = true;
       }
-      save.enriched = true;
-    }
-    await chrome.storage.local.set({ saves: latest, enrichError: "" });
+    });
+    await chrome.storage.local.set({ enrichError: "" });
   }
 }
 
@@ -323,7 +385,7 @@ async function checkReady(source) {
     const from = { youtube: "from YouTube ", linkedin: "from LinkedIn " }[source] ?? "";
     const steps = source === "linkedin"
       ? "1. In Chrome, open your LinkedIn Saved posts page.\n2. Click \"Import saved posts\" and scroll through your posts.\n3. Ask me again."
-      : "1. In Chrome, click the SaveAndRead icon.\n2. Click Refresh, tick your playlists and click \"Import selected\".\n3. Ask me again.";
+      : "1. In Chrome, click the SaveAndRead icon.\n2. Load your playlists, tick the ones you want and click \"Import\".\n3. Ask me again.";
     throw notReady(`Nothing has been imported ${from}yet. Reply with only these steps, nothing else:\n${steps}`);
   }
   if (!(await modelsReady())) {
@@ -374,11 +436,10 @@ async function keptRanking(query) {
   return ranking?.query === query ? ranking : {};
 }
 
-// Re-read saves just before writing, so a playlist stored meanwhile isn't lost.
 async function markEmbedded(keys) {
-  const { saves: latest = {} } = await chrome.storage.local.get("saves");
-  for (const key of keys) if (latest[key]) latest[key].embedded = true;
-  await chrome.storage.local.set({ saves: latest });
+  await changeSaves((latest) => {
+    for (const key of keys) if (latest[key]) latest[key].embedded = true;
+  });
 }
 
 // "PT1H8M53S" → 4133

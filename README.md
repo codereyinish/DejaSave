@@ -36,8 +36,8 @@ meaning. Everything stays on your computer, unless you choose to use it in Claud
 
 ## ⚙️ How it works
 
-1. 📺 **Import YouTube:** tick the playlists you want, or **Select all**, and
-   click **Import selected**.
+1. 📺 **Import YouTube:** click **Load my playlists**, tick the ones you
+   want, or **All playlists**, and click **Import**.
 2. 💼 **Import LinkedIn:** open your
    [Saved posts](https://www.linkedin.com/my-items/saved-posts/), click
    **Import saved posts** and scroll through. LinkedIn blocks automated
