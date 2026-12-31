@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/mgpnlckhaekclpbkeecdjfpgoneepndd"><img src="https://img.shields.io/badge/Add_to_Chrome-7CFF3A?style=for-the-badge&logo=googlechrome&logoColor=0D0E10" height="40" alt="Add to Chrome"></a>
   &nbsp;
-  <a href="https://manishbista.com/blog/saveandread/"><img src="https://img.shields.io/badge/Read_how_I_built_it-7CFF3A?style=for-the-badge&logo=readme&logoColor=0D0E10" height="40" alt="Read how I built it"></a>
+  <a href="https://manishbista.com/blog/saveandread/"><img src="docs/images/blog-button.svg" height="40" alt="Read how I built it"></a>
 </p>
 
 <p align="center">
