@@ -49,12 +49,14 @@ Videos shown in the screenshots are by BraveHub, Ai Guru, Vuk Rosić, Hassan Hab
 - [Philippines Classic Harana Guitar Music](https://www.youtube.com/watch?v=zqPfdwUbKw0), Sailing Through Wind and Sea
 - [Funny cat moments](https://www.youtube.com/watch?v=Kd8-yWRLfoI), Paws Family's
 
+**Promo video:** https://www.youtube.com/watch?v=UTm96o7sq-Q ("Meet SaveAndRead: Find What You Saved"). It shows the same videos, credited in its description.
+
 ## Privacy practices
 
 **Single purpose:** Import the videos and posts you saved on YouTube and LinkedIn, and search them by meaning, in the extension or from an AI app you connect.
 
 **Permission justifications:**
-- *storage* — keeps your imported saves and settings on your computer.
+- *storage* — stores the user's imported saves, playlist choices, settings and optional YouTube API key locally in the browser, so they can be searched later. If the user turns on AI apps, it also keeps that sign-in, so they stay connected.
 - *alarms* — if you turn on the daily check (off by default), adds videos newly saved to the YouTube playlists you chose, once a day. If you turn on AI apps (also off by default), reconnects to the server when the connection drops.
 - *offscreen* — runs the search model in a hidden page to prepare new saves for search right after they are imported.
 - *identity* — if you turn on AI apps (off by default), opens the Google sign-in that connects your browser to the AI app you use.

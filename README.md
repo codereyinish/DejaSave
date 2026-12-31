@@ -1,20 +1,25 @@
-<h1 align="center"><img src="extension/icons/icon-128.png" width="36" align="top" alt=""> SaveAndRead</h1>
+<h1 align="center"><img src="extension/icons/icon-128.png" width="44" align="top" alt=""> SaveAndRead</h1>
 
 <p align="center">Search everything you saved already on the internet.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Chrome-Manifest_V3-4D7C0F?logo=googlechrome&logoColor=white" alt="Chrome Manifest V3">
-  <img src="https://img.shields.io/badge/semantic-search-4D7C0F" alt="Semantic search">
-  <img src="https://img.shields.io/badge/runs-local-15803D" alt="Runs local">
-  <img src="https://img.shields.io/badge/model-multilingual--e5--small-FFD21E?logo=huggingface&logoColor=black" alt="Model: multilingual-e5-small">
-  <img src="https://img.shields.io/github/v/tag/codereyinish/SaveAndRead?label=version&color=4D7C0F" alt="Latest version">
-  <img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT license">
+  <img src="https://img.shields.io/badge/Chrome-Manifest_V3-7CFF3A?labelColor=0D0E10&logo=googlechrome&logoColor=7CFF3A" alt="Chrome Manifest V3">
+  <img src="https://img.shields.io/badge/semantic-search-7CFF3A?labelColor=0D0E10" alt="Semantic search">
+  <img src="https://img.shields.io/badge/runs-local-7CFF3A?labelColor=0D0E10" alt="Runs local">
+  <img src="https://img.shields.io/badge/model-multilingual--e5--small-7CFF3A?labelColor=0D0E10&logo=huggingface&logoColor=7CFF3A" alt="Model: multilingual-e5-small">
+  <img src="https://img.shields.io/github/v/tag/codereyinish/SaveAndRead?label=version&labelColor=0D0E10&color=7CFF3A" alt="Latest version">
+  <img src="https://img.shields.io/badge/license-MIT-7CFF3A?labelColor=0D0E10" alt="MIT license">
 </p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/mgpnlckhaekclpbkeecdjfpgoneepndd"><img src="https://img.shields.io/badge/Add_to_Chrome-4D7C0F?style=for-the-badge&logo=googlechrome&logoColor=white" height="40" alt="Add to Chrome"></a>
+  <a href="https://chromewebstore.google.com/detail/mgpnlckhaekclpbkeecdjfpgoneepndd"><img src="https://img.shields.io/badge/Add_to_Chrome-7CFF3A?style=for-the-badge&logo=googlechrome&logoColor=0D0E10" height="40" alt="Add to Chrome"></a>
   &nbsp;
-  <a href="https://manishbista.com/blog/saveandread/"><img src="https://img.shields.io/badge/Read_how_I_built_it-15803D?style=for-the-badge&logo=readme&logoColor=white" height="40" alt="Read how I built it"></a>
+  <a href="https://manishbista.com/blog/saveandread/"><img src="https://img.shields.io/badge/Read_how_I_built_it-0D0E10?style=for-the-badge&logo=readme&logoColor=7CFF3A" height="40" alt="Read how I built it"></a>
+</p>
+
+<p align="center">
+  <a href="https://youtu.be/UTm96o7sq-Q"><img src="docs/images/video.jpg" width="640" alt="A mouse pointer panics next to a pile of saved videos: Where is it?!"></a><br>
+  <a href="https://youtu.be/UTm96o7sq-Q">▶ Watch the 50-second video</a>
 </p>
 
 ## 💡 Why
@@ -39,16 +44,9 @@ meaning. Everything stays on your computer, unless you choose to use it in Claud
    scrolling, so you do the scrolling.
 3. 🔍 **Search your saves:** get results from across LinkedIn and YouTube.
 
-<table>
-  <tr>
-    <td align="center" valign="top" width="30%"><img src="docs/images/popup.png" width="240" alt="The extension popup"><br><sub>1. Pick playlists and import</sub></td>
-    <td align="center" valign="top" width="70%"><img src="docs/images/search-linkedin.png" width="520" alt="LinkedIn results with the answering sentence highlighted"><br><sub>3. LinkedIn results, answer highlighted</sub></td>
-  </tr>
-  <tr>
-    <td></td>
-    <td align="center" valign="top"><img src="docs/images/search-youtube.png" width="520" alt="YouTube results"><br><sub>3. The same search in your YouTube saves</sub></td>
-  </tr>
-</table>
+<p align="center"><img src="docs/images/import.jpg" width="760" alt="The popup with playlists ticked for import, next to the three steps"></p>
+<p align="center"><img src="docs/images/search.jpg" width="760" alt="YouTube results for a search on how to learn AI"></p>
+<p align="center"><img src="docs/images/meaning.jpg" width="760" alt="Results ranked by meaning, with the answering sentence highlighted in a LinkedIn post"></p>
 
 ## 📦 Install
 
@@ -87,6 +85,8 @@ Ask Claude about your saves and get them back as cards, in the chat.
 4. Keep Chrome open and ask: "What did I save about system design?"
 
 It needs version 0.15.0 or later from the Chrome Web Store.
+
+<p align="center"><img src="docs/images/claude.jpg" width="760" alt="Claude suggesting videos and LinkedIn posts from the user's saves"></p>
 
 ## 🛠️ Under the hood
 
@@ -151,3 +151,13 @@ If you switch on **AI apps** (off by default), you sign in with Google, and
 the saves that match an AI app's search pass through SaveAndRead's server to
 that app. The server doesn't store them.
 The full [privacy policy](docs/privacy.md) lists each one.
+
+## 🎬 Credits
+
+The videos shown in the pictures and the promo video are by BraveHub, Ai Guru,
+Vuk Rosić, Hassan Habib, Academic Lesson, My CS, Smokin' & Grillin with AB,
+Fitness training with mr.mohsin khan, Sailing Through Wind and Sea and Paws
+Family's, used under the
+[Creative Commons Attribution licence](https://creativecommons.org/licenses/by/3.0/)
+([links to each video](docs/store-listing.md)). They are not affiliated with
+SaveAndRead. The LinkedIn posts and people are made up.
