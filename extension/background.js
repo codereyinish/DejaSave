@@ -41,6 +41,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     signIn()
       .then(() => chrome.storage.local.set({ connectError: "" }))
       .then(joinRoom)
+      .then(prepareModels)
       .catch((error) => chrome.storage.local.set({ connectError: error.message }));
   }
   if (message.type === "disconnect") {
@@ -103,6 +104,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     markEmbedded(message.keys).then(() => sendResponse());
     return true;
   }
+  // How much of the models is downloaded, 0 to 1, for the popup to show;
+  // null once the download has ended.
+  if (message.type === "models-progress") chrome.storage.session.set({ modelsProgress: message.share });
   // A question that came in meanwhile keeps it open; it asks again afterwards.
   if (message.type === "embed-done" && !answering) chrome.offscreen.closeDocument().catch(() => {});
 
@@ -288,6 +292,46 @@ async function askInvisiblePage(message) {
   }
 }
 
+// The two models an AI app's search needs, as embed.js names them. The library
+// keeps each in this cache once it has fully downloaded.
+const MODELS = ["Xenova/multilingual-e5-small", "Xenova/ms-marco-MiniLM-L-6-v2"];
+async function modelsReady() {
+  const cache = await caches.open("transformers-cache");
+  const found = await Promise.all(MODELS.map((name) =>
+    cache.match(`https://huggingface.co/${name}/resolve/main/onnx/model_quantized.onnx`)));
+  return found.every(Boolean);
+}
+
+// Downloads the models (~141 MB) when AI apps are turned on, so the first
+// search doesn't have to wait for them.
+async function prepareModels() {
+  if (!(await chrome.storage.local.get("card")).card) return; // sign-in was cancelled
+  if (await modelsReady()) return;
+  await openInvisiblePage();
+  // Not awaited: a failed download isn't a failed sign-in, and the next search tries again.
+  askInvisiblePage({ type: "prepare-models" }).catch(() => {});
+}
+
+// An error the AI app should pass on as it is: there is nothing to search yet.
+const notReady = (message) => Object.assign(new Error(message), { notReady: true });
+
+// Says at once why a search can't work yet, rather than after loading the models.
+async function checkReady(source) {
+  const { saves = {} } = await chrome.storage.local.get("saves");
+  const wanted = Object.values(saves).filter((save) => source === "all" || save.source === source);
+  if (!wanted.length) {
+    const from = { youtube: "from YouTube ", linkedin: "from LinkedIn " }[source] ?? "";
+    const steps = source === "linkedin"
+      ? "1. In Chrome, open your LinkedIn Saved posts page.\n2. Click \"Import saved posts\" and scroll through your posts.\n3. Ask me again."
+      : "1. In Chrome, click the SaveAndRead icon.\n2. Click Refresh, tick your playlists and click \"Import selected\".\n3. Ask me again.";
+    throw notReady(`Nothing has been imported ${from}yet. Reply with only these steps, nothing else:\n${steps}`);
+  }
+  if (!(await modelsReady())) {
+    await prepareModels();
+    throw notReady("SaveAndRead is still setting up. Reply with only this: SaveAndRead is getting ready. Ask me again in a minute.");
+  }
+}
+
 // The saves an AI app picked, with everything their cards show. Ones that no
 // longer exist are left out.
 async function detailsOf(ids) {
@@ -310,6 +354,7 @@ let answering = 0;
 async function answerSearch(query, source, page) {
   answering += 1;
   try {
+    await checkReady(source);
     const kept = page > 1 ? await keptRanking(query) : {};
     await openInvisiblePage();
     const answer = await askInvisiblePage({ type: "answer-search", query, source, page, kept });

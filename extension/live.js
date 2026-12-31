@@ -62,7 +62,7 @@ function openSocket(token) {
     // room knows which question it belongs to.
     const { id, query, source, page, show } = JSON.parse(data);
     (show ? detailsOf(show).then((saves) => ({ saves })) : answerSearch(query, source, page))
-      .then((answer) => ({ id, ...answer }), (error) => ({ id, error: error.message }))
+      .then((answer) => ({ id, ...answer }), (error) => ({ id, error: error.message, notReady: error.notReady }))
       .then((reply) => opened.readyState === WebSocket.OPEN && opened.send(JSON.stringify(reply)));
   };
   opened.onclose = ended;
