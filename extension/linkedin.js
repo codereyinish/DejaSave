@@ -21,7 +21,7 @@ const importButton = document.createElement("button");
 importButton.textContent = "Import saved posts";
 importButton.style.cssText =
   "margin-left:12px;padding:5px 14px;border:0;border-radius:999px;" +
-  "background:#2E5AAC;color:#fff;font:inherit;cursor:pointer;";
+  "background:#A3E635;color:#121510;font:inherit;cursor:pointer;";
 importButton.addEventListener("click", start, { once: true });
 strip.append(importButton);
 

@@ -7,37 +7,35 @@ The text to paste into the Chrome Web Store Developer Dashboard, field by field.
 **Name:** SaveAndRead
 
 **Summary** (up to 132 characters):
-Search semantically on anything you save on the internet. Works with YouTube and LinkedIn today.
+Search everything you save on YouTube and LinkedIn, all in one place.
 
 **Category:** Tools
 
 **Description:**
 
-Search semantically on anything you save on the internet. Works with YouTube and LinkedIn today.
+Search everything you save on YouTube and LinkedIn, all in one place.
 
-You save videos and posts to come back to later, then can't find them when you need them. Type "how to prepare for an AI engineer interview" and SaveAndRead can find the interview story you saved last month, even if it never uses those words.
+SaveAndRead is a browser extension that brings your YouTube playlists and LinkedIn saved posts together and helps you find the right one when you need it.
 
-How it works:
-1. Import YouTube: tick the playlists you want and click Import selected.
-2. Import LinkedIn: open your Saved posts page, click Import saved posts and scroll through your posts.
-3. Search: results come in two tabs, LinkedIn and YouTube, best match first.
+Search by meaning
+Type a topic or a question and see the saves that match what you mean, even when they use different words. In LinkedIn posts, the sentence that best answers your search is highlighted.
 
-Use it in Claude (optional):
-1. In the SaveAndRead popup, turn on Connect AI apps and sign in with Google.
-2. In Claude's settings, open Connectors, add a custom connector and paste https://saveandread-connector.saveandread.workers.dev/mcp
-3. Sign in with the same Google account.
-4. Keep Chrome open and ask: "What did I save about system design?"
+Bring your saves together
+Choose the YouTube playlists you want and import your saved posts from LinkedIn. Every video and post becomes part of the same search.
 
-Private by design:
-Search runs on your computer, with no account and no tracking. The first search downloads the search model once (about 118 MB).
+Stay up to date
+Turn on the daily check and new videos in your chosen playlists are added automatically.
 
-Connect AI apps is off by default. If you turn it on, you sign in with Google, and the saves that match an AI app's search pass through SaveAndRead's server to that app. The server doesn't store them.
+Ask Claude about your saves
+Connect SaveAndRead to Claude and ask what you've saved on any topic. The videos and posts appear right in your conversation, ready to open.
+Setup guide: https://github.com/codereyinish/SaveAndRead#-use-it-in-claude
 
-After a YouTube import, video IDs are sent to YouTube to fetch each video's description, for better results. No key is needed.
+Keep your saves private
+Your saves are stored and searched on your computer, with no account and no tracking. Connecting Claude is optional: you sign in with Google, and only the saves that match your question pass through our server to Claude. We never store them.
 
-SaveAndRead is not affiliated with YouTube or LinkedIn.
+SaveAndRead is not affiliated with YouTube, LinkedIn or Anthropic.
 
-**Screenshots** (1280×800): the search page with LinkedIn results and a highlighted answer; the popup; the YouTube tab.
+**Screenshots** (1280×800), in this order: search across both sources; search by meaning, with a highlighted answer; the three steps to import; saves shown in Claude. The saves in them are made up.
 
 ## Privacy practices
 
@@ -45,7 +43,7 @@ SaveAndRead is not affiliated with YouTube or LinkedIn.
 
 **Permission justifications:**
 - *storage* — keeps your imported saves and settings on your computer.
-- *alarms* — if you turn on the daily check (off by default), adds videos newly saved to the YouTube playlists you chose, once a day.
+- *alarms* — if you turn on the daily check (off by default), adds videos newly saved to the YouTube playlists you chose, once a day. If you turn on AI apps (also off by default), reconnects to the server when the connection drops.
 - *offscreen* — runs the search model in a hidden page to prepare new saves for search right after they are imported.
 - *identity* — if you turn on AI apps (off by default), opens the Google sign-in that connects your browser to the AI app you use.
 - *Content scripts on youtube.com and linkedin.com* — read your own playlists and your own Saved posts page when you import them.

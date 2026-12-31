@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
   "name": "SaveAndRead",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "minimum_chrome_version": "116",
   "cross_origin_embedder_policy": { "value": "require-corp" },
   "cross_origin_opener_policy": { "value": "same-origin" },
-  "description": "Search semantically on anything you save on the internet. Works with YouTube and LinkedIn today.",
+  "description": "Search everything you save on YouTube and LinkedIn, all in one place.",
   "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
   "permissions": ["storage", "alarms", "offscreen", "identity"],
   "action": {
