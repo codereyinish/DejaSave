@@ -31,6 +31,33 @@ function finishBar() {
   setTimeout(() => (progress.hidden = true), 600);
 }
 
+// Nothing imported: say so with links to the two imports, and go no further, so
+// the model isn't downloaded for nothing. The page starts over as soon as the
+// first saves arrive.
+if (!Object.keys((await chrome.storage.local.get("saves")).saves || {}).length) {
+  const nothing = document.getElementById("nothing");
+  nothing.hidden = false;
+  status.hidden = true;
+  // Loads your playlists, as the popup does; you then pick them in the popup.
+  document.getElementById("import-youtube").addEventListener("click", (e) => {
+    e.preventDefault();
+    chrome.runtime.sendMessage({ type: "refresh-playlists" });
+  });
+  const explain = async () => {
+    const { playlists = [] } = await chrome.storage.local.get("playlists");
+    if (playlists.length) {
+      nothing.querySelector("span").textContent =
+        "Your playlists are loaded: click the SaveAndRead icon, tick the ones you want and click Import.";
+    }
+  };
+  chrome.storage.onChanged.addListener((changes) => {
+    if (Object.keys(changes.saves?.newValue || {}).length) location.reload();
+    if (changes.playlists) explain();
+  });
+  explain();
+  await new Promise(() => {}); // never ends: the rest of the page doesn't run
+}
+
 // The model runs in worker.js, a second thread, so the page never waits on
 // it. embed() has the model's own shape, texts in and { data, dims } out,
 // so embedSaves() and the search use it as before. The options are the
