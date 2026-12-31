@@ -58,6 +58,13 @@ it("passes on the reason when the extension's search fails", async () => {
   expect(await room.search("RAG")).toEqual({ problem: "search_failed", reason: "model not loaded" });
 });
 
+it("says not_ready when there is nothing to search yet", async () => {
+  const room = roomOf("new-user");
+  await joinAsExtension(room, ({ id }, socket) =>
+    socket.send(JSON.stringify({ id, error: "Nothing has been imported yet.", notReady: true })));
+  expect(await room.search("RAG")).toEqual({ problem: "not_ready", reason: "Nothing has been imported yet." });
+});
+
 it("gives up after 30 seconds without an answer", async () => {
   const room = roomOf("silent");
   await joinAsExtension(room);
@@ -88,6 +95,37 @@ it("answers ping with pong", async () => {
   const pong = new Promise((resolve) => socket.addEventListener("message", ({ data }) => resolve(data)));
   socket.send("ping");
   expect(await pong).toBe("pong");
+});
+
+// Makes a room's connections look as if they were opened `minutes` ago, in order.
+const connectedMinutesAgo = (room, ...minutes) =>
+  runInDurableObject(room, (instance, state) => {
+    state.getWebSockets()
+      .sort((a, b) => a.deserializeAttachment().connectedAt - b.deserializeAttachment().connectedAt)
+      .forEach((socket, i) => socket.serializeAttachment({ connectedAt: Date.now() - minutes[i] * 60_000 }));
+  });
+
+async function ping(socket) {
+  const pong = new Promise((resolve) => socket.addEventListener("message", resolve, { once: true }));
+  socket.send("ping");
+  await pong;
+}
+
+it("says not_connected at once when the extension has gone silent", async () => {
+  const room = roomOf("gone-silent");
+  await joinAsExtension(room);
+  await connectedMinutesAgo(room, 5);
+  expect(await room.search("RAG")).toEqual({ problem: "not_connected" });
+});
+
+it("skips a silent extension and asks one that is still there", async () => {
+  const room = roomOf("one-silent");
+  const alive = await joinAsExtension(room, answerWithTitle);
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  await joinAsExtension(room); // connected later, never answers
+  await connectedMinutesAgo(room, 10, 5);
+  await ping(alive);
+  expect(await room.search("RAG")).toEqual({ saves: [{ title: "About RAG" }] });
 });
 
 it("asks for the details of picked saves", async () => {
