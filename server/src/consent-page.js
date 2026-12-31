@@ -1,13 +1,13 @@
 // The Allow page shown at /authorize, in the extension's own look:
-// system font, a dark page, its green #A6FF1F for the main action, its grey
+// system font, a dark page, its green #7CFF3A for the main action, its grey
 // borders and 6px corners for the rest, and its bookmark-with-eyes icon.
 
-const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#0D0E10"/><path d="M42 18h44a11 11 0 0 1 11 11v81L64 87l-33 23V29a11 11 0 0 1 11-11z" fill="#A6FF1F"/><circle cx="60" cy="48" r="8.5" fill="#0D0E10"/><circle cx="83" cy="48" r="8.5" fill="#0D0E10"/></svg>`;
+const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#0D0E10"/><path d="M42 18h44a11 11 0 0 1 11 11v81L64 87l-33 23V29a11 11 0 0 1 11-11z" fill="#7CFF3A"/><circle cx="60" cy="48" r="8.5" fill="#0D0E10"/><circle cx="83" cy="48" r="8.5" fill="#0D0E10"/></svg>`;
 
-const CHECK = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#2B3A16"/><path d="M6 10.5l2.5 2.5L14 7.5" fill="none" stroke="#A6FF1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CHECK = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#1C3A14"/><path d="M6 10.5l2.5 2.5L14 7.5" fill="none" stroke="#7CFF3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const CROSS = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#3A2423"/><path d="M7 7l6 6M13 7l-6 6" fill="none" stroke="#FF9B93" stroke-width="2" stroke-linecap="round"/></svg>`;
 
-const INFO = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="#A6FF1F" stroke-width="1.8"/><path d="M10 9v5" stroke="#A6FF1F" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1.1" fill="#A6FF1F"/></svg>`;
+const INFO = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="#7CFF3A" stroke-width="1.8"/><path d="M10 9v5" stroke="#7CFF3A" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1.1" fill="#7CFF3A"/></svg>`;
 
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
@@ -44,9 +44,9 @@ export function consentPage(details, handle, isExtension) {
 <title>Connect ${name} to SaveAndRead</title>
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(ICON)}">
 <style>
-  :root { color-scheme: dark; --accent: #A6FF1F; --accent-hover: #BEFF5C; --on-accent: #0D0E10;
+  :root { color-scheme: dark; --accent: #7CFF3A; --accent-hover: #A0FF70; --on-accent: #0D0E10;
     --bg: #0D0E10; --raised: #191B1F; --hover: #25282D; --line: #33373D; --text: #EEF1F2; --muted: #A6ACB3;
-    --ok: #A6FF1F; --danger: #FF9B93; }
+    --ok: #7CFF3A; --danger: #FF9B93; }
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
     background: var(--bg); font: 14px system-ui, sans-serif; color: var(--text); }
   main { width: 100%; max-width: 400px; margin: 24px 16px; padding: 28px; box-sizing: border-box;

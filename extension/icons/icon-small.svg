@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
   <!-- The same icon for 16 and 32 pixels: a bigger bookmark, drawn on whole pixels so it stays sharp. -->
   <rect width="16" height="16" rx="3.5" fill="#0D0E10"/>
-  <path d="M4 2h8a1 1 0 0 1 1 1v11l-5-3.500L3 14V3a1 1 0 0 1 1-1z" fill="#A6FF1F"/>
+  <path d="M4 2h8a1 1 0 0 1 1 1v11l-5-3.500L3 14V3a1 1 0 0 1 1-1z" fill="#7CFF3A"/>
   <circle cx="7" cy="6" r="1.100" fill="#0D0E10"/>
   <circle cx="10.500" cy="6" r="1.100" fill="#0D0E10"/>
 </svg>
