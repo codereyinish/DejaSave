@@ -702,9 +702,9 @@ page has to say so before release.
 - The connector joins Claude's directory. Links could then open without the
   "Open external link" question.
 
-## The look: dark, fresh leaf green, and the Lookout logo
+## The look: black, electric leaf green, and the Lookout logo
 
-The extension is always dark, with one accent colour, `#A3E635`, for the main
+The extension is always dark, with one accent colour, `#A6FF1F`, for the main
 action, the highlighted sentence and "done". The old blue on white looked like a
 hobby project next to the store pages of Raindrop, Evernote and Todoist, and the
 old icon, a lens in a bookmark in a square, was too busy at 16 pixels.
@@ -714,6 +714,7 @@ what you saved: one shape and two dots. `icon-small.svg` is the same drawing on 
 
 ```
 ├── ❌ yellow — a real highlighter colour, but the lime was liked more
+├── ❌ a softer lime, #A3E635, on olive-tinted greys — looked dull
 ├── ❌ a second green for "done" — too close to the accent to tell apart
 └── ❌ following the computer's light or dark setting — two looks to keep up
 ```
