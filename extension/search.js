@@ -47,7 +47,7 @@ if (!Object.keys((await chrome.storage.local.get("saves")).saves || {}).length) 
     const { playlists = [] } = await chrome.storage.local.get("playlists");
     if (playlists.length) {
       nothing.querySelector("span").textContent =
-        "Your playlists are loaded: click the SaveAndRead icon, tick the ones you want and click Import.";
+        "Your playlists are loaded: click the DejaSave icon, tick the ones you want and click Import.";
     }
   };
   chrome.storage.onChanged.addListener((changes) => {

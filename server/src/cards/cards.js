@@ -2,7 +2,7 @@
 // that show_saves returned: a row of videos, then a row of LinkedIn posts.
 import { App, applyDocumentTheme, applyHostFonts, applyHostStyleVariables } from "@modelcontextprotocol/ext-apps/app-with-deps";
 
-const app = new App({ name: "SaveAndRead cards", version: "1.0.0" });
+const app = new App({ name: "DejaSave cards", version: "1.0.0" });
 
 app.ontoolresult = ({ structuredContent, isError }) => {
   if (!isError) draw(structuredContent?.saves ?? []);

@@ -36,12 +36,12 @@ export function consentPage(details, handle, isExtension) {
   </ul>`;
   const account = isExtension
     ? "Use the same Google account when you connect an AI app."
-    : "Use the same Google account as in the SaveAndRead extension.";
+    : "Use the same Google account as in the DejaSave extension.";
   return `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connect ${name} to SaveAndRead</title>
+<title>Connect ${name} to DejaSave</title>
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(ICON)}">
 <style>
   :root { color-scheme: dark; --accent: #7CFF3A; --accent-hover: #A0FF70; --on-accent: #0D0E10;
@@ -71,7 +71,7 @@ export function consentPage(details, handle, isExtension) {
   .primary:hover { background: var(--accent-hover); }
 </style>
 <main>
-  <div class="brand">${ICON}SaveAndRead</div>
+  <div class="brand">${ICON}DejaSave</div>
   ${isExtension ? FOR_EXTENSION : forApp}
   ${loopback}
   <div class="note">${INFO}<span>Next you'll sign in with Google. <strong>${account}</strong></span></div>

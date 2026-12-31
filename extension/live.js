@@ -1,4 +1,4 @@
-// Keeps this extension connected to your room on the SaveAndRead server, so
+// Keeps this extension connected to your room on the DejaSave server, so
 // AI apps can ask it to search while Chrome is open. Loaded by background.js.
 
 // Chrome stops this script after 30 seconds without events, which would close

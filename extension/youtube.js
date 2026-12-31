@@ -15,7 +15,7 @@ chrome.runtime.sendMessage({ type: "should-import" }, (reply) => {
 async function importPlaylist({ all, progress }) {
   const name = playlistName();
   const label = progress ? `playlist ${progress} · ${name}` : name;
-  const strip = showStrip(`SaveAndRead: ${label} — collecting…`);
+  const strip = showStrip(`DejaSave: ${label} — collecting…`);
 
   // A playlist imported before only needs its new videos, which sit at the top.
   const { saves = {} } = await chrome.storage.local.get("saves");
@@ -26,7 +26,7 @@ async function importPlaylist({ all, progress }) {
     // List rows for normal playlists; any /shorts/ link for Shorts-only
     // playlists, which YouTube shows as a grid of tiles instead of a list.
     await scrollToEnd(ITEMS, (count) => {
-      strip.textContent = `SaveAndRead: ${label} — collected ${count} items…`;
+      strip.textContent = `DejaSave: ${label} — collected ${count} items…`;
     });
     videos = readAll(name);
   }
@@ -34,7 +34,7 @@ async function importPlaylist({ all, progress }) {
   // playlist would leave its own file in Downloads.
   if (!all) download(videos, "saves.json");
   chrome.runtime.sendMessage({ type: "store-saves", items: videos }, (reply) => {
-    strip.textContent = `SaveAndRead: ${label} — done, ${videos.length} videos (${reply.total} saves in total). Closing…`;
+    strip.textContent = `DejaSave: ${label} — done, ${videos.length} videos (${reply.total} saves in total). Closing…`;
   });
 }
 
@@ -70,7 +70,7 @@ async function waitFor(selector) {
 // On youtube.com/feed/playlists: collect every playlist's id, name and
 // video count, for the "Choose playlists" page. Nothing is imported here.
 async function findPlaylists() {
-  const strip = showStrip("SaveAndRead: finding your playlists…");
+  const strip = showStrip("DejaSave: finding your playlists…");
   const selector = 'a[href*="/playlist?list="]';
   await scrollToEnd(selector, () => {});
 
@@ -86,11 +86,11 @@ async function findPlaylists() {
   // Most likely signed out. The tab stays open, so you can sign in here.
   if (!playlists.length) {
     Object.assign(strip.style, { top: "auto", bottom: "0" }); // off YouTube's own Sign in button
-    strip.textContent = "SaveAndRead: no playlists found. Sign in to YouTube, then click the SaveAndRead icon and try again.";
+    strip.textContent = "DejaSave: no playlists found. Sign in to YouTube, then click the DejaSave icon and try again.";
     chrome.runtime.sendMessage({ type: "no-playlists" });
     return;
   }
-  strip.textContent = `SaveAndRead: found ${playlists.length} playlists — click the SaveAndRead icon to choose. Closing…`;
+  strip.textContent = `DejaSave: found ${playlists.length} playlists — click the DejaSave icon to choose. Closing…`;
   chrome.runtime.sendMessage({ type: "playlists-found", playlists });
 }
 

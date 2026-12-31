@@ -1,4 +1,4 @@
-// Gets this extension's key card from the SaveAndRead server, so AI apps you
+// Gets this extension's key card from the DejaSave server, so AI apps you
 // connect can search your saves. Loaded by background.js.
 
 const SERVER = "https://saveandread-connector.saveandread.workers.dev";

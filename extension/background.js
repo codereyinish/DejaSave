@@ -385,12 +385,12 @@ async function checkReady(source) {
     const from = { youtube: "from YouTube ", linkedin: "from LinkedIn " }[source] ?? "";
     const steps = source === "linkedin"
       ? "1. In Chrome, open your LinkedIn Saved posts page.\n2. Click \"Import saved posts\" and scroll through your posts.\n3. Ask me again."
-      : "1. In Chrome, click the SaveAndRead icon.\n2. Load your playlists, tick the ones you want and click \"Import\".\n3. Ask me again.";
+      : "1. In Chrome, click the DejaSave icon.\n2. Load your playlists, tick the ones you want and click \"Import\".\n3. Ask me again.";
     throw notReady(`Nothing has been imported ${from}yet. Reply with only these steps, nothing else:\n${steps}`);
   }
   if (!(await modelsReady())) {
     await prepareModels();
-    throw notReady("SaveAndRead is still setting up. Reply with only this: SaveAndRead is getting ready. Ask me again in a minute.");
+    throw notReady("DejaSave is still setting up. Reply with only this: DejaSave is getting ready. Ask me again in a minute.");
   }
 }
 

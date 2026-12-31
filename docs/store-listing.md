@@ -4,10 +4,10 @@ The text to paste into the Chrome Web Store Developer Dashboard, field by field.
 
 ## Store listing
 
-**Name:** SaveAndRead
+**Name:** DejaSave: Search Saved Posts & Videos for LinkedIn & YouTube™
 
 **Summary** (up to 132 characters):
-Search everything you save on YouTube and LinkedIn, all in one place.
+You've seen it before. Now find it. Search what you saved on LinkedIn and YouTube by meaning, right on your computer.
 
 **Category:** Tools
 
@@ -17,24 +17,24 @@ Most of the time on the internet, you're just doomscrolling. But every now and t
 
 Then one day you need to research that exact topic. But your saved list never seems to end, and nobody has the patience to scroll to the bottom of it. So you search the internet all over again, while the good stuff you picked yourself sits there collecting dust.
 
-SaveAndRead puts that list back to work. Bring in the YouTube videos and LinkedIn posts you saved, search them by meaning, and find the right one the moment you need it.
+DejaSave puts that list back to work. Bring in the YouTube videos and LinkedIn posts you saved, search them by meaning, and find the right one the moment you need it.
 
 1. IMPORT YOUR SAVES
 Choose the YouTube playlists you want and bring in your saved posts from LinkedIn. More platforms are coming.
 
 2. SEARCH YOUR OWN WAY
-Type a topic, a question or whatever you remember. SaveAndRead looks for the meaning, so you don't need the exact title or words. In LinkedIn posts, it can also highlight the sentence that best answers your search.
+Type a topic, a question or whatever you remember. DejaSave looks for the meaning, so you don't need the exact title or words. In LinkedIn posts, it can also highlight the sentence that best answers your search.
 
 3. SEARCH INSIDE AI APPS
-Connect SaveAndRead to Claude and ask what you've saved on any topic. The videos and posts appear in your chat, ready to open.
-Setup guide: https://github.com/codereyinish/SaveAndRead#-use-it-in-claude
+Connect DejaSave to Claude and ask what you've saved on any topic. The videos and posts appear in your chat, ready to open.
+Setup guide: https://github.com/codereyinish/DejaSave#-use-it-in-claude
 
 YOUR SAVES STAY PRIVATE
 Your saves are stored and searched on your computer, with no account and no tracking. Connecting an AI app is optional. If you do, you sign in with Google, and only the saves that match your question pass through our server to that app. We never store them.
 
-SaveAndRead is not affiliated with YouTube, LinkedIn or Anthropic.
+DejaSave is not affiliated with YouTube, LinkedIn or Anthropic.
 
-Videos shown in the screenshots are by BraveHub, Ai Guru, Vuk Rosić, Hassan Habib, Academic Lesson, My CS, Smokin' & Grillin with AB, Fitness training with mr.mohsin khan, Sailing Through Wind and Sea and Paws Family's, used under the Creative Commons Attribution licence. They are not affiliated with SaveAndRead.
+Videos shown in the screenshots are by BraveHub, Ai Guru, Vuk Rosić, Hassan Habib, Academic Lesson, My CS, Smokin' & Grillin with AB, Fitness training with mr.mohsin khan, Sailing Through Wind and Sea and Paws Family's, used under the Creative Commons Attribution licence. They are not affiliated with DejaSave.
 
 **Screenshots** (1280×800), in this order: search across both sources; search by meaning, with a highlighted answer; the three steps to import; Claude suggesting videos from the saves. The LinkedIn posts, the playlists and Claude's answer are made up. The videos are real, published under YouTube's [Creative Commons Attribution licence](https://creativecommons.org/licenses/by/3.0/) (checked on 30 December 2026), with thumbnails resized:
 
@@ -64,6 +64,6 @@ Videos shown in the screenshots are by BraveHub, Ai Guru, Vuk Rosić, Hassan Hab
 
 **Remote code:** No. All code, including the model's engine, ships inside the extension. The models' weights are downloaded once as data.
 
-**Data usage:** Collects *website content* (the titles, links and text of what you saved), kept on your device. Only if you turn on AI apps: *personally identifiable information* (email address and Google account ID) and *authentication information* (the sign-in's access tokens), and the saves that match a search are sent through SaveAndRead's server to the AI app you connected. Not sold, not transferred to anyone else, not used for anything but your search, not used for creditworthiness or lending.
+**Data usage:** Collects *website content* (the titles, links and text of what you saved), kept on your device. Only if you turn on AI apps: *personally identifiable information* (email address and Google account ID) and *authentication information* (the sign-in's access tokens), and the saves that match a search are sent through DejaSave's server to the AI app you connected. Not sold, not transferred to anyone else, not used for anything but your search, not used for creditworthiness or lending.
 
-**Privacy policy URL:** https://github.com/codereyinish/SaveAndRead/blob/main/docs/privacy.md
+**Privacy policy URL:** https://github.com/codereyinish/DejaSave/blob/main/docs/privacy.md
