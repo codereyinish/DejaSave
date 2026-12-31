@@ -702,6 +702,26 @@ page has to say so before release.
 - The connector joins Claude's directory. Links could then open without the
   "Open external link" question.
 
+## The look: black, neon green, and the Lookout logo
+
+The extension is always dark, with one accent colour, `#7CFF3A`, for the main
+action, the highlighted sentence and "done". The old blue on white looked like a
+hobby project next to the store pages of Raindrop, Evernote and Todoist, and the
+old icon, a lens in a bookmark in a square, was too busy at 16 pixels.
+
+The logo is a green bookmark with two black eyes on a dark square, looking for
+what you saved: one shape and two dots. `icon-small.svg` is the same drawing on whole pixels, for 16 and 32.
+
+```
+├── ❌ yellow — a real highlighter colour, but the lime was liked more
+├── ❌ a yellower lime, #A6FF1F — closer to Nvidia's green, #76B900
+├── ❌ a softer lime, #A3E635, on olive-tinted greys — looked dull
+├── ❌ a second green for "done" — too close to the accent to tell apart
+└── ❌ following the computer's light or dark setting — two looks to keep up
+```
+
+**Rethink this when** people ask for a light version.
+
 ## Later: getting Claude to use the connector without being told
 
 Asked "tell me about RAG", Claude answers and doesn't mention the saves. When a

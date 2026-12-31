@@ -3,16 +3,16 @@
 <p align="center">Search everything you saved already on the internet.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Chrome-Manifest_V3-2E5AAC?logo=googlechrome&logoColor=white" alt="Chrome Manifest V3">
-  <img src="https://img.shields.io/badge/semantic-search-2E5AAC" alt="Semantic search">
+  <img src="https://img.shields.io/badge/Chrome-Manifest_V3-4D7C0F?logo=googlechrome&logoColor=white" alt="Chrome Manifest V3">
+  <img src="https://img.shields.io/badge/semantic-search-4D7C0F" alt="Semantic search">
   <img src="https://img.shields.io/badge/runs-local-15803D" alt="Runs local">
   <img src="https://img.shields.io/badge/model-multilingual--e5--small-FFD21E?logo=huggingface&logoColor=black" alt="Model: multilingual-e5-small">
-  <img src="https://img.shields.io/github/v/tag/codereyinish/SaveAndRead?label=version&color=2E5AAC" alt="Latest version">
+  <img src="https://img.shields.io/github/v/tag/codereyinish/SaveAndRead?label=version&color=4D7C0F" alt="Latest version">
   <img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT license">
 </p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/mgpnlckhaekclpbkeecdjfpgoneepndd"><img src="https://img.shields.io/badge/Add_to_Chrome-2E5AAC?style=for-the-badge&logo=googlechrome&logoColor=white" height="40" alt="Add to Chrome"></a>
+  <a href="https://chromewebstore.google.com/detail/mgpnlckhaekclpbkeecdjfpgoneepndd"><img src="https://img.shields.io/badge/Add_to_Chrome-4D7C0F?style=for-the-badge&logo=googlechrome&logoColor=white" height="40" alt="Add to Chrome"></a>
   &nbsp;
   <a href="https://manishbista.com/blog/saveandread/"><img src="https://img.shields.io/badge/Read_how_I_built_it-15803D?style=for-the-badge&logo=readme&logoColor=white" height="40" alt="Read how I built it"></a>
 </p>

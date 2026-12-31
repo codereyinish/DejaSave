@@ -1,13 +1,13 @@
 // The Allow page shown at /authorize, in the extension's own look:
-// system font, its blue #2E5AAC for the main action, its grey borders and
-// 6px corners for the rest, and its bookmark-with-lens icon.
+// system font, a dark page, its green #7CFF3A for the main action, its grey
+// borders and 6px corners for the rest, and its bookmark-with-eyes icon.
 
-const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#2E5AAC"/><path d="M40 24h48a6 6 0 0 1 6 6v76l-30-18-30 18V30a6 6 0 0 1 6-6z" fill="#fff"/><circle cx="61" cy="55" r="13" fill="none" stroke="#2E5AAC" stroke-width="7"/><path d="M70.5 64.5 80 74" stroke="#2E5AAC" stroke-width="7" stroke-linecap="round"/></svg>`;
+const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#0D0E10"/><path d="M42 18h44a11 11 0 0 1 11 11v81L64 87l-33 23V29a11 11 0 0 1 11-11z" fill="#7CFF3A"/><circle cx="60" cy="48" r="8.5" fill="#0D0E10"/><circle cx="83" cy="48" r="8.5" fill="#0D0E10"/></svg>`;
 
-const CHECK = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#DCFCE7"/><path d="M6 10.5l2.5 2.5L14 7.5" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const CROSS = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#FEE2E2"/><path d="M7 7l6 6M13 7l-6 6" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round"/></svg>`;
+const CHECK = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#1C3A14"/><path d="M6 10.5l2.5 2.5L14 7.5" fill="none" stroke="#7CFF3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CROSS = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#3A2423"/><path d="M7 7l6 6M13 7l-6 6" fill="none" stroke="#FF9B93" stroke-width="2" stroke-linecap="round"/></svg>`;
 
-const INFO = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="#2E5AAC" stroke-width="1.8"/><path d="M10 9v5" stroke="#2E5AAC" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1.1" fill="#2E5AAC"/></svg>`;
+const INFO = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="#7CFF3A" stroke-width="1.8"/><path d="M10 9v5" stroke="#7CFF3A" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1.1" fill="#7CFF3A"/></svg>`;
 
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
@@ -44,29 +44,31 @@ export function consentPage(details, handle, isExtension) {
 <title>Connect ${name} to SaveAndRead</title>
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(ICON)}">
 <style>
-  :root { --accent: #2E5AAC; --ok: #15803D; --danger: #B91C1C; }
+  :root { color-scheme: dark; --accent: #7CFF3A; --accent-hover: #A0FF70; --on-accent: #0D0E10;
+    --bg: #0D0E10; --raised: #191B1F; --hover: #25282D; --line: #33373D; --text: #EEF1F2; --muted: #A6ACB3;
+    --ok: #7CFF3A; --danger: #FF9B93; }
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    background: #f4f4f5; font: 14px system-ui, sans-serif; color: #1a1a1a; }
+    background: var(--bg); font: 14px system-ui, sans-serif; color: var(--text); }
   main { width: 100%; max-width: 400px; margin: 24px 16px; padding: 28px; box-sizing: border-box;
-    background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; }
+    background: var(--raised); border: 1px solid var(--line); border-radius: 12px; }
   .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; font-size: 15px; font-weight: 600; }
   .brand svg { width: 32px; height: 32px; }
   h1 { font-size: 18px; margin: 0 0 6px; }
-  .source { margin: 0 0 20px; color: #666; font-size: 13px; }
-  h2 { font-size: 13px; margin: 16px 0 6px; color: #444; }
-  ul { list-style: none; margin: 0; padding: 0; color: #444; line-height: 1.5; }
+  .source { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+  h2 { font-size: 13px; margin: 16px 0 6px; color: var(--muted); }
+  ul { list-style: none; margin: 0; padding: 0; color: var(--text); line-height: 1.5; }
   li { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; }
   li svg { width: 20px; height: 20px; flex: none; }
   .note { display: flex; gap: 10px; align-items: flex-start; margin: 20px 0 0; padding: 10px 12px;
-    background: #f4f6fb; border: 1px solid #dbe3f3; border-radius: 6px; color: #444; line-height: 1.5; }
+    background: var(--bg); border: 1px solid var(--line); border-radius: 6px; color: var(--muted); line-height: 1.5; }
   .note svg { width: 20px; height: 20px; flex: none; }
-  .note strong { color: #1a1a1a; }
-  .warning { margin: 16px 0 0; padding: 10px 12px; background: #fef2f2; border-radius: 6px; color: var(--danger); line-height: 1.5; }
+  .note strong { color: var(--text); }
+  .warning { margin: 16px 0 0; padding: 10px 12px; background: #3A2423; border-radius: 6px; color: var(--danger); line-height: 1.5; }
   .row { display: flex; gap: 8px; margin-top: 20px; }
-  button { flex: 1; padding: 9px; font: inherit; cursor: pointer; border: 1px solid #d4d4d8; border-radius: 6px; background: #fff; color: #1a1a1a; }
-  button:hover { background: #f4f4f5; }
-  .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .primary:hover { background: #244A8F; }
+  button { flex: 1; padding: 9px; font: inherit; cursor: pointer; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); color: var(--text); }
+  button:hover { background: var(--hover); }
+  .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .primary:hover { background: var(--accent-hover); }
 </style>
 <main>
   <div class="brand">${ICON}SaveAndRead</div>
