@@ -13,9 +13,11 @@ Search everything you save on YouTube and LinkedIn, all in one place.
 
 **Description:**
 
-You come across a great article or video while scrolling. You don't have time for it now, but you know it will be useful later, so you save it. Then, when you finally need to research that topic, you start from zero and forget about the list you picked yourself.
+Most of the time on the internet, you're just doomscrolling. But every now and then you find a really good post or video. You don't get to it right then, but you don't want to skip it either, because you know it will be useful later. So you save it.
 
-SaveAndRead turns that list into something you can search. It brings your saved YouTube videos and LinkedIn posts into one place, so what you saved is there when you need it.
+Then one day you need to research that exact topic. But your saved list never seems to end, and nobody has the patience to scroll to the bottom of it. So you search the internet all over again, while the good stuff you picked yourself sits there collecting dust.
+
+SaveAndRead puts that list back to work. Bring in the YouTube videos and LinkedIn posts you saved, search them by meaning, and find the right one the moment you need it.
 
 Import your saves
 Choose the YouTube playlists you want and bring in your saved posts from LinkedIn. More platforms are coming.
@@ -32,7 +34,18 @@ Your saves are stored and searched on your computer, with no account and no trac
 
 SaveAndRead is not affiliated with YouTube, LinkedIn or Anthropic.
 
-**Screenshots** (1280×800), in this order: search across both sources; search by meaning, with a highlighted answer; the three steps to import; saves shown in Claude. The saves in them are made up.
+Videos shown in the screenshots are by Vuk Rosić, Brandon Rohrer, OxfordSparks, Hassan Habib, Geek's Lesson and My CS, used under the Creative Commons Attribution licence. They are not affiliated with SaveAndRead.
+
+**Screenshots** (1280×800), in this order: search across both sources; search by meaning, with a highlighted answer; the three steps to import; Claude suggesting videos from the saves. The LinkedIn posts, the playlists and Claude's answer are made up. The videos are real, published under YouTube's [Creative Commons Attribution licence](https://creativecommons.org/licenses/by/3.0/) (checked on 30 December 2026), with thumbnails resized:
+
+- [Become AI Researcher From Scratch](https://www.youtube.com/watch?v=44l-xL7OKLo), Vuk Rosić
+- [Math For AI Research](https://www.youtube.com/watch?v=xDXyepdjfMs), Vuk Rosić
+- [How Deep Neural Networks Work](https://www.youtube.com/watch?v=ILsA4nyG7I0), Brandon Rohrer
+- [How convolutional neural networks work, in depth](https://www.youtube.com/watch?v=JB8T_zN7ZC0), Brandon Rohrer
+- [What is Machine Learning?](https://www.youtube.com/watch?v=f_uwKZIAeM0), OxfordSparks
+- [How LLMs Actually Work](https://www.youtube.com/watch?v=z1y-rofxDKU), Hassan Habib
+- [Machine Learning with Python](https://www.youtube.com/watch?v=KnxWoL9wk4c), Geek's Lesson
+- [Python Tutorial - Python for Beginners](https://www.youtube.com/watch?v=P3EKA_7CCFY), My CS
 
 ## Privacy practices
 
