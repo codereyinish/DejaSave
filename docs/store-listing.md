@@ -13,25 +13,22 @@ Search everything you save on YouTube and LinkedIn, all in one place.
 
 **Description:**
 
-Search everything you save on YouTube and LinkedIn, all in one place.
+You come across a great article or video while scrolling. You don't have time for it now, but you know it will be useful later, so you save it. Then, when you finally need to research that topic, you start from zero and forget about the list you picked yourself.
 
-SaveAndRead is a browser extension that brings your YouTube playlists and LinkedIn saved posts together and helps you find the right one when you need it.
+SaveAndRead turns that list into something you can search. It brings your saved YouTube videos and LinkedIn posts into one place, so what you saved is there when you need it.
 
-Search by meaning
-Type a topic or a question and see the saves that match what you mean, even when they use different words. In LinkedIn posts, the sentence that best answers your search is highlighted.
+Import your saves
+Choose the YouTube playlists you want and bring in your saved posts from LinkedIn. More platforms are coming.
 
-Bring your saves together
-Choose the YouTube playlists you want and import your saved posts from LinkedIn. Every video and post becomes part of the same search.
+Search your own way
+Type a topic, a question or whatever you remember. SaveAndRead looks for the meaning, so you don't need the exact title or words. In LinkedIn posts, it can also highlight the sentence that best answers your search.
 
-Stay up to date
-Turn on the daily check and new videos in your chosen playlists are added automatically.
-
-Ask Claude about your saves
-Connect SaveAndRead to Claude and ask what you've saved on any topic. The videos and posts appear right in your conversation, ready to open.
+Search inside AI apps
+Connect SaveAndRead to Claude and ask what you've saved on any topic. The videos and posts appear in your chat, ready to open.
 Setup guide: https://github.com/codereyinish/SaveAndRead#-use-it-in-claude
 
-Keep your saves private
-Your saves are stored and searched on your computer, with no account and no tracking. Connecting Claude is optional: you sign in with Google, and only the saves that match your question pass through our server to Claude. We never store them.
+Your saves stay private
+Your saves are stored and searched on your computer, with no account and no tracking. Connecting an AI app is optional. If you do, you sign in with Google, and only the saves that match your question pass through our server to that app. We never store them.
 
 SaveAndRead is not affiliated with YouTube, LinkedIn or Anthropic.
 
