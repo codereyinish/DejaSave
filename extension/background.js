@@ -38,19 +38,26 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // The AI apps switch in the popup. Done here because the popup closes
   // when the sign-in window opens; the outcome is kept for the popup to show.
   if (message.type === "connect") {
-    signIn()
-      .then(() => chrome.storage.local.set({ connectError: "" }))
+    chrome.storage.local.set({ connectError: "" }) // what went wrong last time
+      .then(signIn)
+      .then(() => sendResponse()) // the search page waits for the sign-in
       .then(joinRoom)
       .then(prepareModels)
-      .catch((error) => chrome.storage.local.set({ connectError: error.message }));
+      .catch((error) => chrome.storage.local.set({ connectError: error.message }).then(() => sendResponse()));
+    return true;
   }
   if (message.type === "disconnect") {
     leaveRoom();
     signOut();
   }
 
-  // Then import the ones you ticked, one by one, in a single tab.
-  if (message.type === "import-selected") importPlaylists(message.ids, true);
+  // Then import the ones you ticked, one by one, in a single tab. Once done,
+  // you're back on the tab you were on.
+  if (message.type === "import-selected") {
+    chrome.tabs.query({ active: true, currentWindow: true }).then(([current]) => {
+      importPlaylists(message.ids, true, false, current?.id);
+    });
+  }
 
   if (message.type === "stop-import") {
     getImport().then((state) => {
@@ -141,10 +148,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 // Imports the playlists with these ids, one by one, in a single tab.
-function importPlaylists(ids, active, refresh = false) {
+function importPlaylists(ids, active, refresh = false, returnTo = undefined) {
   const urls = ids.map((id) => `https://www.youtube.com/playlist?list=${id}`);
   chrome.tabs.create({ url: urls[0], active }, (tab) => {
-    setImport({ tabId: tab.id, all: true, urls, done: 0, refresh });
+    setImport({ tabId: tab.id, all: true, urls, done: 0, refresh, returnTo });
   });
 }
 
@@ -190,9 +197,20 @@ async function openNext(state) {
     chrome.tabs.update(state.tabId, { url });
   } else {
     await setImport({});
-    chrome.tabs.remove(state.tabId);
+    await goBack(state);
+    chrome.tabs.remove(state.tabId).catch(() => {});
     enrich();
   }
+}
+
+// After an import: back to the tab you started it from, with the popup open
+// again to show how many videos are in. If you moved to another tab meanwhile,
+// you stay there.
+async function goBack({ tabId, returnTo }) {
+  const tab = await chrome.tabs.get(tabId).catch(() => null);
+  if (!returnTo || !tab?.active) return;
+  await chrome.tabs.update(returnTo, { active: true }).catch(() => {});
+  setTimeout(() => chrome.action.openPopup().catch(() => {}), POPUP_PAUSE_MS);
 }
 
 // Every change to the saves goes through here, one at a time: each reads all of
@@ -382,16 +400,60 @@ async function checkReady(source) {
   const { saves = {} } = await chrome.storage.local.get("saves");
   const wanted = Object.values(saves).filter((save) => source === "all" || save.source === source);
   if (!wanted.length) {
-    const from = { youtube: "from YouTube ", linkedin: "from LinkedIn " }[source] ?? "";
-    const steps = source === "linkedin"
-      ? "1. In Chrome, open your LinkedIn Saved posts page.\n2. Click \"Import saved posts\" and scroll through your posts.\n3. Ask me again."
-      : "1. In Chrome, click the DejaSave icon.\n2. Load your playlists, tick the ones you want and click \"Import\".\n3. Ask me again.";
-    throw notReady(`Nothing has been imported ${from}yet. Reply with only these steps, nothing else:\n${steps}`);
+    throw notReady(`Reply with exactly this text and nothing else. Don't open or offer to open YouTube or LinkedIn in a browser instead:\n${await nextStep(source)}`);
   }
   if (!(await modelsReady())) {
     await prepareModels();
-    throw notReady("DejaSave is still setting up. Reply with only this: DejaSave is getting ready. Ask me again in a minute.");
+    throw notReady("DejaSave is still setting up. Don't open or offer to open YouTube or LinkedIn in a browser instead. Reply with only this: DejaSave is getting ready. Ask me again in a minute.");
   }
+}
+
+// With nothing imported, what to do next, from where you are now. Names the
+// tabs and buttons as the popup and the LinkedIn page show them.
+async function nextStep(source) {
+  if (source === "linkedin") {
+    return "Nothing has been imported from LinkedIn yet.\n1. In Chrome, click the DejaSave icon and choose the \"LinkedIn\" tab.\n2. Click \"Open LinkedIn\". Your saved posts open.\n3. There, click the green \"Import saved posts\" button and scroll down through your posts.\n4. Ask me again.";
+  }
+  if ((await getImport()).all) return "Your videos are importing now. Ask me again when it finishes.";
+  const { playlists = [] } = await chrome.storage.local.get("playlists");
+  if (playlists.length) {
+    return `Your playlists are loaded (${playlists.length}), but none are imported yet.\n1. In Chrome, click the DejaSave icon and choose the "YouTube" tab.\n2. Tick the playlists you want and click "Import".\n3. Ask me again when it finishes.`;
+  }
+  return "Nothing has been imported yet.\n1. In Chrome, click the DejaSave icon and choose the \"YouTube\" tab.\n2. Click \"Load my playlists\".\n3. Tick the playlists you want and click \"Import\".\n4. Ask me again when it finishes.";
+}
+
+// For under the first results: how many playlists weren't searched because
+// they aren't imported, leaving out empty ones. Undefined when there are none,
+// or an import is running.
+async function playlistTip() {
+  if ((await getImport()).all) return;
+  const { playlists = [], saves = {} } = await chrome.storage.local.get(["playlists", "saves"]);
+  const imported = new Set(Object.values(saves).flatMap((s) => s.playlists || []));
+  const left = playlists.filter((p) => !imported.has(p.name) && p.count).length;
+  if (!left) return;
+  const count = (n) => `${n} YouTube playlist${n === 1 ? "" : "s"}`;
+  const done = playlists.filter((p) => imported.has(p.name)).length;
+  const line = done
+    ? `This is what I found in the ${count(done)} you've imported. You have ${left} more. Import ${left === 1 ? "it" : "them"} in DejaSave to search wider.`
+    : `You have ${count(left)} not imported yet. Import ${left === 1 ? "it" : "them"} in DejaSave to search wider.`;
+  return `Once per chat, end your answer with exactly this line: ${line}`;
+}
+
+// For when a search has no LinkedIn posts left to show. How many you saved
+// isn't known, so it can't say how many are missing: the number LinkedIn shows
+// beside them counts only the first ones it loads.
+async function linkedinTip() {
+  const { saves = {} } = await chrome.storage.local.get("saves");
+  const posts = Object.values(saves).filter((save) => save.source === "linkedin").length;
+  if (!posts) return;
+  return `Once per chat, end your answer with exactly this text:\nI searched the ${posts} LinkedIn post${posts === 1 ? "" : "s"} you've imported. Make sure that's all of them:\n1. In Chrome, click the DejaSave icon and choose the "LinkedIn" tab.\n2. Click "Import more". Your saved posts open.\n3. There, click the green "Import saved posts" button and scroll down until no more posts load, clicking "Show more results" when it appears.\n4. Ask me again.`;
+}
+
+// What to send along with the results: the playlists left to import with the
+// first page, and how to import more LinkedIn posts with the last one.
+async function importTip(source, page, more) {
+  const playlists = source !== "linkedin" && page === 1 ? await playlistTip() : undefined;
+  return playlists ?? (source === "youtube" || more ? undefined : linkedinTip());
 }
 
 // The saves an AI app picked, with everything their cards show. Ones that no
@@ -423,7 +485,7 @@ async function answerSearch(query, source, page) {
     if (!answer?.saves) throw new Error(answer?.error || "The extension couldn't search");
     // Read again: a search of the other source may have finished meanwhile.
     await chrome.storage.session.set({ ranking: { ...(await keptRanking(query)), ...answer.ranked, query } });
-    return { saves: answer.saves, more: answer.more };
+    return { saves: answer.saves, more: answer.more, tip: await importTip(source, page, answer.more) };
   } finally {
     answering -= 1;
   }

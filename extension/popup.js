@@ -73,8 +73,10 @@ let importing = false;
 function showImport(state) {
   showRefresh(state);
   importing = Boolean(state?.tabId);
-  importButton.textContent = importing ? "Stop" : playlists.length ? "Import" : "Load my playlists";
+  importButton.textContent = importing ? "Stop" : "Import";
   importButton.className = importing ? "danger" : "primary";
+  importButton.hidden = !importing && !playlists.length;
+  document.getElementById("load").hidden = importing;
 }
 
 // Your playlists, as last read from YouTube. Ticks are saved the moment
@@ -187,16 +189,16 @@ importButton.addEventListener("click", () => {
     say("Stopped. Imports are kept.");
     return;
   }
-  if (!playlists.length) {
-    chrome.runtime.sendMessage({ type: "refresh-playlists" });
-    return;
-  }
   const ids = boxes().filter((b) => b.checked).map((b) => b.value);
   if (!ids.length) {
     say("Tick at least one playlist.", "error");
     return;
   }
   chrome.runtime.sendMessage({ type: "import-selected", ids });
+});
+
+document.getElementById("load").addEventListener("click", () => {
+  chrome.runtime.sendMessage({ type: "refresh-playlists" });
 });
 
 if (playlists.length) update();
@@ -220,9 +222,9 @@ showDetails();
 // of them are on the search page; these show that the import worked.
 const NEWEST = 20;
 const SAVED_POSTS_URL = "https://www.linkedin.com/my-items/saved-posts/";
-document.getElementById("linkedin-open").addEventListener("click", () => {
-  chrome.tabs.create({ url: SAVED_POSTS_URL });
-});
+for (const id of ["linkedin-start", "linkedin-open"]) {
+  document.getElementById(id).addEventListener("click", () => chrome.tabs.create({ url: SAVED_POSTS_URL }));
+}
 
 const postList = document.getElementById("post-list");
 async function showPosts() {
@@ -231,15 +233,13 @@ async function showPosts() {
     .filter((s) => s.source === "linkedin")
     .sort((a, b) => (b.published || "").localeCompare(a.published || ""));
   const some = posts.length > 0;
-  document.getElementById("hint").hidden = some;
+  document.getElementById("linkedin-hint").hidden = some;
   document.getElementById("picture").hidden = some;
-  for (const id of ["posts", "last-import", "linkedin-reset"]) document.getElementById(id).hidden = !some;
-  const links = posts.filter((s) => s.type === "link").length;
+  for (const id of ["posts", "linkedin-reset", "linkedin-open"]) document.getElementById(id).hidden = !some;
   document.getElementById("linkedin-summary").textContent =
-    `${(posts.length - links).toLocaleString()} posts${links ? `, ${links.toLocaleString()} links` : ""} imported`;
+    `${posts.length.toLocaleString()} ${posts.length === 1 ? "post" : "posts"} imported`;
   document.getElementById("last-import").textContent =
     linkedinImportedAt ? `Last import: ${dayOf(new Date(linkedinImportedAt))}` : "";
-  document.getElementById("linkedin-label").textContent = some ? "Import more" : "Open LinkedIn";
   postList.replaceChildren(...posts.slice(0, NEWEST).map(postRow));
 }
 
@@ -254,15 +254,7 @@ function postRow(save) {
   name.textContent = (isPost ? save.author : save.title) || save.url;
   const line = document.createElement("span");
   line.textContent = (isPost ? save.text.trim().split("\n")[0] : save.site) || "";
-  const body = document.createElement("div");
-  body.append(name, line);
-  row.append(body);
-  if (save.published) {
-    const day = document.createElement("time");
-    // Read as local midnight, so the day doesn't shift with the time zone.
-    day.textContent = dayOf(new Date(`${save.published}T00:00`));
-    row.append(day);
-  }
+  row.append(name, line);
   return row;
 }
 
