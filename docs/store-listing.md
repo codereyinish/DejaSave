@@ -58,7 +58,7 @@ Videos shown in the screenshots are by BraveHub, Ai Guru, Vuk Rosić, Hassan Hab
 **Permission justifications:**
 - *storage* — stores the user's imported saves, playlist choices, settings and optional YouTube API key locally in the browser, so they can be searched later. If the user turns on AI apps, it also keeps that sign-in, so they stay connected.
 - *alarms* — if you turn on the daily check (off by default), adds videos newly saved to the YouTube playlists you chose, once a day. If you turn on AI apps (also off by default), reconnects to the server when the connection drops.
-- *offscreen* — runs the search model in a hidden page to prepare new saves for search right after they are imported.
+- *offscreen* — runs the search model in a hidden page, to prepare new saves for search right after they are imported and, if you turn on AI apps, to answer their searches.
 - *identity* — if you turn on AI apps (off by default), opens the Google sign-in that connects your browser to the AI app you use.
 - *Content scripts on youtube.com and linkedin.com* — read your own playlists and your own Saved posts page when you import them.
 
