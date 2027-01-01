@@ -13,7 +13,7 @@ export { Room } from "./room.js";
 
 // What Claude tells the user when no extension is connected: only the steps.
 const notConnected = (email) =>
-  `DejaSave isn't connected. Reply with only these steps, nothing else:
+  `DejaSave isn't connected. Don't open or offer to open YouTube or LinkedIn in a browser instead. Reply with only these steps, nothing else:
 1. Open Chrome on the computer where you use DejaSave.
 2. Click the DejaSave icon and check that "Connect AI apps" is on, with ${email}.
 3. Ask me again in a minute.`;
@@ -41,7 +41,8 @@ const mcpHandler = {
             "offer to check their saves. Once they've used it, keep using it for related " +
             "questions unless they say otherwise. Before the first search in a chat, if the user " +
             "hasn't said where to look, ask once: YouTube, LinkedIn or both. Keep using that answer " +
-            "until they ask for something else.",
+            "until they ask for something else. If a search can't run or finds nothing, don't offer to " +
+            "look through YouTube or LinkedIn in a browser instead; do that only if the user asks for it.",
           // Tells AI apps that some tools here come with a page (MCP Apps).
           capabilities: { extensions: { "io.modelcontextprotocol/ui": {} } },
         },
@@ -101,7 +102,7 @@ const mcpHandler = {
           }
           return {
             content: [
-              { type: "text", text: JSON.stringify({saves: answer.saves, more: answer.more}) },
+              { type: "text", text: JSON.stringify({saves: answer.saves, more: answer.more, tip: answer.tip}) },
             ]
           }
         }

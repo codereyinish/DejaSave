@@ -250,6 +250,7 @@ function showMore() {
   const next = ranked[source].slice(results.children.length, results.children.length + TOP);
   const rows = next.map(({ save, score }) => resultRow(save, score));
   results.append(...rows);
+  for (const row of rows) row.fit?.();
   more.hidden = results.children.length >= ranked[source].length;
   markAnswers(next, rows);
 }
@@ -328,89 +329,93 @@ function resultRow(save, score) {
   return row;
 }
 
-// A LinkedIn result, as a card: no thumbnail. A post shows its author,
-// linking to the post on LinkedIn, the day it was published, and its text
-// split into paragraphs at its blank lines, each keeping its own line breaks.
-// It opens cut to PREVIEW characters, ending "… see more"; opened, it ends
-// "see less" and a link to the post. The sentence that best answers the
-// search is marked; collapsed, if it lies past the cut, it is quoted below. A saved link shows its title, linking
-// to it, and its website.
-const PREVIEW = 250;
-
+// A LinkedIn result, as a card like the ones in Claude. LinkedIn doesn't let an
+// extension show its own embedded post, so this is the text we saved: a post's
+// author, day and paragraphs, each keeping its own line breaks. A long
+// post is cut short; a click opens it, and another closes it. The sentence that best answers the search is marked; if it is out of sight, it
+// is quoted below. A saved link shows its title and its website.
 function linkedinRow(save, score) {
+  const isPost = save.type === "post";
   const row = document.createElement("li");
   row.className = "linkedin";
-
-  const title = document.createElement("a");
-  title.className = "title";
-  title.href = save.url;
-  title.target = "_blank";
-  title.textContent = (save.type === "post" ? save.author : save.title) || save.url;
-
-  const channel = document.createElement("div");
-  channel.className = "channel";
-  channel.textContent = save.type === "post" ? `LinkedIn post · ${dayOf(save.published)}` : `LinkedIn link · ${save.site}`;
-
-  const body = document.createElement("div");
-  body.className = "body";
-  body.append(title, channel);
-
-  if (save.type === "post") {
-    const post = document.createElement("div");
-    post.className = "post";
-    const cut = save.text.length > PREVIEW;
-    let open = false;
-    let answer = null; // the sentence markAnswers() finds, once it has
-    const show = () => {
-      // Cut at the last space before PREVIEW, so no word is split.
-      const end = save.text.lastIndexOf(" ", PREVIEW);
-      const text = open || !cut ? save.text : save.text.slice(0, end > 0 ? end : PREVIEW).trimEnd();
-      const paragraphs = text.split(/\n\s*\n/).map((t) => {
-        const p = document.createElement("p");
-        fill(p, t.trim(), answer);
-        return p;
-      });
-      post.replaceChildren(...paragraphs);
-      if (cut) {
-        const toggle = document.createElement("button");
-        toggle.className = "see-more";
-        toggle.textContent = open ? "see less" : "see more";
-        toggle.addEventListener("click", () => {
-          open = !open;
-          show();
-        });
-        if (open) {
-          const link = document.createElement("a");
-          link.className = "open";
-          link.href = save.url;
-          link.target = "_blank";
-          link.textContent = "Open on LinkedIn ↗";
-          post.append(toggle, link);
-        } else {
-          paragraphs.at(-1).append("… ", toggle);
-        }
-      }
-      // Collapsed, an answer past the cut is quoted under the opening.
-      if (answer && !text.includes(answer)) {
-        const quote = document.createElement("p");
-        quote.className = "answer";
-        fill(quote, answer, answer);
-        post.append(quote);
-      }
-    };
-    row.markAnswer = (sentence) => {
-      answer = sentence;
-      show();
-    };
-    show();
-    body.append(post);
-  }
 
   const value = document.createElement("span");
   value.className = "score";
   value.textContent = score.toFixed(2);
 
-  row.append(body, value);
+  const title = document.createElement("a");
+  title.className = "title";
+  title.href = save.url;
+  title.target = "_blank";
+  title.textContent = (isPost ? save.author : save.title) || save.url;
+
+  const channel = document.createElement("div");
+  channel.className = "channel";
+  channel.textContent = isPost ? dayOf(save.published) : save.site;
+
+  const body = document.createElement("div");
+  body.className = "body";
+  body.append(value, title, channel);
+
+  const link = document.createElement("a");
+  link.className = "open";
+  link.href = save.url;
+  link.target = "_blank";
+  link.textContent = isPost ? "Open on LinkedIn ↗" : "Open ↗";
+
+  const foot = document.createElement("footer");
+  foot.append(link);
+  row.append(body, foot);
+  if (!isPost) return row;
+
+  const post = document.createElement("div");
+  post.className = "post";
+  body.append(post);
+  const words = document.createElement("div");
+  words.className = "words";
+  const quote = document.createElement("p");
+  quote.className = "answer";
+  post.append(words, quote);
+
+  const toggle = document.createElement("button");
+  foot.prepend(toggle);
+  const flip = () => {
+    row.classList.toggle("opened");
+    row.fit();
+    row.scrollIntoView({ block: "nearest" });
+  };
+  toggle.addEventListener("click", flip);
+  // Anywhere on the post works too, except its links and while selecting text.
+  body.addEventListener("click", (e) => {
+    if (row.classList.contains("long") && !e.target.closest("a") && getSelection().isCollapsed) flip();
+  });
+
+  // Once the card is on the page, and after each change: whether the text is
+  // longer than the card, and if so whether the answer needs quoting.
+  row.fit = () => {
+    const opened = row.classList.contains("opened");
+    quote.hidden = true;
+    const long = opened || words.scrollHeight > words.clientHeight;
+    row.classList.toggle("long", long);
+    toggle.hidden = !long;
+    toggle.textContent = opened ? "Show less" : "Show all";
+    const mark = words.querySelector("mark");
+    quote.hidden = !mark || opened || mark.getBoundingClientRect().bottom <= words.getBoundingClientRect().bottom;
+  };
+  const write = (answer) => {
+    words.replaceChildren(...save.text.split(/\n\s*\n/).map((t) => {
+      const p = document.createElement("p");
+      fill(p, t.trim(), answer);
+      return p;
+    }));
+  };
+  row.markAnswer = (answer) => {
+    write(answer);
+    quote.replaceChildren();
+    fill(quote, answer, answer);
+    row.fit();
+  };
+  write();
   return row;
 }
 

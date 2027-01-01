@@ -8,7 +8,8 @@
       --bg: #0D0E10; --raised: #191B1F; --hover: #25282D; --line: #33373D; --text: #EEF1F2; --muted: #A6ACB3;
       --ok: #7CFF3A; --danger: #E5484D; }
     body { max-width: 720px; margin: 40px auto; padding: 0 16px; font: 15px system-ui, sans-serif; background: var(--bg); color: var(--text); }
-    h1 { font-size: 20px; margin: 0 0 16px; }
+    h1 { font-size: 24px; margin: 0; }
+    .head { position: relative; display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
     .row { display: flex; gap: 8px; }
     #text { flex: 1; padding: 8px 10px; font: inherit; }
     button { padding: 8px 14px; font: inherit; cursor: pointer; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); color: var(--text); }
@@ -16,6 +17,19 @@
     #search { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
     #search:hover { background: var(--accent-hover); }
     #search:disabled { opacity: .5; cursor: default; }
+    #ai { padding: 11px 22px; font-size: 16px; font-weight: 600; border-color: var(--text); border-radius: 999px; background: var(--text); color: var(--on-accent); }
+    #ai:hover { background: #fff; }
+    #ai-panel { position: absolute; z-index: 1; top: calc(100% + 8px); right: 0; width: 340px; box-sizing: border-box; padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); font-size: 14px; }
+    #ai-panel[hidden] { display: none; }
+    #ai-panel p { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+    #ai-panel details { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+    #ai-panel summary { cursor: pointer; }
+    #ai-panel .row { margin-top: 10px; }
+    #claude { width: 100%; font-weight: 500; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    #claude:hover { background: var(--accent-hover); }
+    #claude:disabled { opacity: .5; cursor: default; }
+    #address { flex: 1; min-width: 0; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--muted); font: 13px/1.4 system-ui; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #copy { padding: 5px 12px; font-size: 13px; }
     #text { border: 1px solid var(--line); border-radius: 6px; background: var(--raised); color: var(--text); }
     #text:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
     #status { color: var(--muted); margin: 12px 0; }
@@ -45,16 +59,30 @@
     .channel { color: var(--muted); font-size: 13px; margin-top: 2px; }
     #more { display: block; margin: 12px auto 0; }
     #more[hidden] { display: none; }
-    #results li.linkedin { align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); padding: 14px 16px; margin: 12px 0; }
-    #results li.linkedin .title { font-weight: 600; }
-    .post { margin-top: 10px; max-width: 62ch; line-height: 1.6; }
+    /* LinkedIn posts look like the cards in Claude: white, with a dark bar
+       below. A long one is cut short until a click opens it. */
+    #results li.linkedin { --muted: #6A6E75; display: flex; flex-direction: column; align-items: stretch; gap: 0; max-height: 340px; margin: 14px 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: clip; }
+    #results li.linkedin.opened { max-height: none; }
+    .linkedin .body { box-sizing: border-box; display: flex; flex-direction: column; position: relative; flex: 1; min-height: 0; overflow: hidden; padding: 16px 18px; background: #fff; color: #1B1C1E; }
+    .linkedin.long .body { cursor: pointer; }
+    .linkedin .title { font-weight: 600; }
+    .linkedin .title:hover { color: inherit; }
+    .linkedin .title { align-self: flex-start; margin-right: 48px; }
+    .linkedin .score { position: absolute; top: 16px; right: 18px; }
+    .post { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 10px; max-width: 62ch; line-height: 1.55; }
+    .words { flex: 0 1 auto; min-height: 0; overflow: hidden; }
+    .long:not(.opened) .words { mask-image: linear-gradient(#000 calc(100% - 2.5em), transparent); }
     .post p { margin: 0 0 .7em; white-space: pre-line; overflow-wrap: anywhere; }
     .post p:last-of-type { margin-bottom: 0; }
-    .see-more { padding: 0; border: 0; background: none; font: inherit; color: var(--muted); }
-    .see-more:hover { background: none; text-decoration: underline; }
-    mark { background: var(--accent); color: var(--on-accent); border-radius: 2px; padding: 0 2px; }
-    .post .answer { margin-top: .7em; padding-left: 10px; border-left: 3px solid var(--accent); }
-    .open { display: block; margin-top: 10px; font-size: 13px; color: var(--muted); text-decoration: none; }
+    mark { background: #E2F9D3; color: inherit; border-radius: 2px; padding: 0 2px; }
+    .post .answer { flex: none; margin: .4em 0 0; padding-left: 10px; border-left: 3px solid #E2F9D3; }
+    /* Stays in view while a long post is open, so Show less is always there. */
+    .linkedin.opened footer { position: sticky; bottom: 0; }
+    .linkedin footer { display: flex; justify-content: space-between; padding: 9px 18px; border-top: 1px solid var(--line); background: var(--bg); font-size: 13px; line-height: 19px; }
+    .linkedin footer button { padding: 0; border: 0; background: none; color: #A6ACB3; font: inherit; }
+    .post .answer[hidden], .linkedin footer button[hidden] { display: none; }
+    .linkedin footer button:hover { text-decoration: underline; }
+    .open { margin-left: auto; color: #8FB0EE; text-decoration: none; }
     .open:hover { text-decoration: underline; }
     /* Shown in place of the status line while nothing is imported. */
     #nothing { margin: 12px 0; }
@@ -66,7 +94,20 @@
   </style>
 </head>
 <body>
-  <h1>Search your saves</h1>
+  <div class="head">
+    <h1>Search your saves</h1>
+    <button id="ai" aria-expanded="false">Connect AI chat</button>
+    <div id="ai-panel" hidden>
+      <button id="claude">Connect Claude ↗</button>
+      <p id="claude-note">Signs you in with Google, then opens Claude with DejaSave filled in. You just confirm.</p>
+      <details>
+        <summary>Use another AI chat</summary>
+        <p>In the DejaSave popup, turn on Connect AI apps. Then paste this address where your AI chat’s settings say “custom connector” or “MCP server”, and sign in with the same Google account.</p>
+        <div class="row"><code id="address">https://saveandread-connector.saveandread.workers.dev/mcp</code><button id="copy">Copy</button></div>
+        <p>Can’t find that setting? Your AI chat, or your plan, may not support it yet.</p>
+      </details>
+    </div>
+  </div>
   <div class="row">
     <input id="text" placeholder="Type anything, e.g. learn AI agents">
     <button id="search" disabled>Search</button>
@@ -80,6 +121,7 @@
   <p id="nothing" hidden><b>Nothing imported yet.</b> <span><a id="import-youtube" href="#">Import from YouTube</a> or <a id="import-linkedin" href="https://www.linkedin.com/my-items/saved-posts/" target="_blank">open LinkedIn ↗</a> to search your saves.</span></p>
   <ol id="results"></ol>
   <button id="more" hidden>Load more</button>
+  <script type="module" src="ai-chat.js"></script>
   <script type="module" src="search.js"></script>
 </body>
 </html>

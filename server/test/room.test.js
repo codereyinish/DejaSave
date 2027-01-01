@@ -146,3 +146,9 @@ it("passes on which page to send, and whether more is left", async () => {
   expect(await room.search("RAG", "all", 2)).toEqual({ saves: [{ page: 2 }], more: true });
   expect(await room.search("RAG", "all", 3)).toEqual({ saves: [{ page: 3 }], more: false });
 });
+
+it("passes on the tip about playlists that aren't imported", async () => {
+  const room = roomOf("tip");
+  await joinAsExtension(room, ({ id }, socket) => socket.send(JSON.stringify({ id, saves: [], more: false, tip: "You have 2 more." })));
+  expect(await room.search("RAG", "youtube", 1)).toEqual({ saves: [], more: false, tip: "You have 2 more." });
+});

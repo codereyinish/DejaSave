@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DejaSave: Search Saved Posts & Videos for LinkedIn & YouTube™",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "minimum_chrome_version": "116",
   "cross_origin_embedder_policy": { "value": "require-corp" },
   "cross_origin_opener_policy": { "value": "same-origin" },

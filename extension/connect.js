@@ -12,6 +12,8 @@ const randomText = () => base64url(crypto.getRandomValues(new Uint8Array(32)));
 
 // What Chrome says when you close the sign-in window.
 const WINDOW_CLOSED = "The user did not approve access.";
+// What it says when a sign-in window from an earlier click is still open.
+const WINDOW_OPEN = "Only one web auth flow is allowed at a time.";
 
 // Opens the sign-in window, and stores the card that comes back. Pressing
 // Deny or closing the window is your choice, not an error: nothing changes.
@@ -34,6 +36,7 @@ async function signIn() {
   });
   const replyUrl = await chrome.identity.launchWebAuthFlow({ url: url.href, interactive: true })
     .catch((error) => {
+      if (error.message === WINDOW_OPEN) throw new Error("a sign-in window is already open. Finish it or close it, then try again.");
       if (error.message !== WINDOW_CLOSED) throw error;
     });
   if (!replyUrl) return;
