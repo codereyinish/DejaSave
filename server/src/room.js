@@ -41,7 +41,7 @@ export class Room extends DurableObject {
     return this.ask({ show: ids });
   }
 
-  // Sends the extension a question. Returns { saves }, with { more } for a search,
+  // Sends the extension a question. Returns { saves }, with { more, tip } for a search,
   // or { problem }.
   async ask(question) {
     const extension = this.newestConnection();
@@ -55,11 +55,12 @@ export class Room extends DurableObject {
     });
   }
 
-  // The extension answers: { id, saves, more }, or { id, error } if its search
-  // failed, with notReady when there is nothing to search yet. `more` says whether another page is left.
+  // The extension answers: { id, saves, more, tip }, or { id, error } if its search
+  // failed, with notReady when there is nothing to search yet. `more` says whether another page is left;
+  // `tip` is there when some playlists aren't imported.
   async webSocketMessage(extension, message) {
-    const { id, saves, more, error, notReady } = JSON.parse(message);
-    this.finish(id, error ? { problem: notReady ? "not_ready" : "search_failed", reason: error } : { saves, more });
+    const { id, saves, more, tip, error, notReady } = JSON.parse(message);
+    this.finish(id, error ? { problem: notReady ? "not_ready" : "search_failed", reason: error } : { saves, more, tip });
   }
 
   // The extension left: stop waiting for answers that can't come.
